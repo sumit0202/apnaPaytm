@@ -1,0 +1,59 @@
+title Bot Builder E2E Flow
+
+actor "Business User" as User
+participant "React Frontend" as FE
+participant "Go Backend API" as BE
+participant "PDF Service" as PDF
+participant "LLM Service" as LLM
+participant "Gemini API" as Google
+
+group Bot Creation
+    User -> FE: Fill Business Details & Upload PDF
+    FE -> BE: POST /api/generate (Multipart Form)
+    activate BE
+    
+    BE -> PDF: ExtractTextFromPDF(file)
+    activate PDF
+    PDF --> BE: Extracted Text
+    deactivate PDF
+    
+    BE -> LLM: GenerateSystemPrompt(name, desc, context)
+    activate LLM
+    LLM -> Google: GenerateContent(prompt)
+    activate Google
+    Google --> LLM: System Prompt
+    deactivate Google
+    LLM --> BE: System Prompt
+    deactivate LLM
+    
+    BE -> BE: Create BotConfig (UUID)
+    BE -> BE: Store in Memory
+    
+    BE --> FE: JSON (Bot ID, System Prompt)
+    deactivate BE
+    
+    FE -> FE: Redirect to Preview
+end
+
+group Chat Interaction
+    User -> FE: Type Message
+    FE -> BE: POST /api/chat (BotID, Message)
+    activate BE
+    
+    BE -> BE: Lookup BotConfig
+    
+    BE -> LLM: ChatWithBot(systemPrompt, message)
+    activate LLM
+    LLM -> Google: SendMessage(history + message)
+    activate Google
+    Google --> LLM: AI Response
+    deactivate Google
+    LLM --> BE: Response Text
+    deactivate LLM
+    
+    BE --> FE: JSON (Reply)
+    deactivate BE
+    
+    FE -> User: Show Bot Response
+end
+
