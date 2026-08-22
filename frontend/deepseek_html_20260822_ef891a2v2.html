@@ -1,0 +1,3913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Apna Paytm</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #root {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+        }
+
+        @media (min-width: 431px) {
+            body {
+                padding: 20px;
+                background: #e8ecf1;
+            }
+            #root {
+                border-radius: 32px;
+                min-height: 90vh;
+                max-height: 95vh;
+                overflow: hidden;
+            }
+        }
+
+        /* Custom scroll */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* Bottom nav safe area */
+        .bottom-nav-safe {
+            padding-bottom: env(safe-area-inset-bottom, 8px);
+        }
+
+        /* Pulse animation for alerts */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+        }
+        .pulse-alert {
+            animation: pulse-ring 2s ease-in-out infinite;
+        }
+
+        /* Slide up animation */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .slide-up {
+            animation: slideUp 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        /* Custom checkbox */
+        .custom-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .custom-checkbox:checked {
+            background: #0066ff;
+            border-color: #0066ff;
+        }
+        .custom-checkbox:checked::after {
+            content: "✓";
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+        }
+
+        /* Tab indicator */
+        .tab-indicator {
+            width: 20px;
+            height: 3px;
+            border-radius: 10px;
+            background: #0066ff;
+            margin: 0 auto;
+            transition: all 0.3s;
+        }
+
+        /* Logitech simulator button */
+        .logitech-btn {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+        }
+        .logitech-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+        }
+        .logitech-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Language pill */
+        .lang-pill {
+            transition: all 0.2s;
+            cursor: pointer;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1.5px solid transparent;
+        }
+        .lang-pill.active {
+            background: #0066ff;
+            color: white;
+            border-color: #0066ff;
+        }
+        .lang-pill.inactive {
+            background: #f1f5f9;
+            color: #64748b;
+            border-color: #e2e8f0;
+        }
+        .lang-pill.inactive:hover {
+            background: #e2e8f0;
+        }
+
+        /* Customer card hover */
+        .customer-card {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .customer-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+        .customer-card.selected {
+            border-color: #0066ff;
+            background: #f0f7ff;
+        }
+
+        /* AI typing indicator */
+        .typing-dots span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #94a3b8;
+            margin: 0 2px;
+            animation: typing-bounce 1.4s infinite both;
+        }
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes typing-bounce {
+            0%,
+            80%,
+            100% {
+                transform: scale(0.6);
+                opacity: 0.4;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Metric card */
+        .metric-card {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 14px 16px;
+            transition: all 0.2s;
+        }
+        .metric-card:hover {
+            background: #f1f5f9;
+        }
+
+        /* Glass effect for modals */
+        .glass-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* Hide scrollbar for chat */
+        .hide-scrollbar::-webkit-scrollbar {
+            width: 0;
+            background: transparent;
+        }
+
+        /* Bottom nav item */
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 10px;
+            font-weight: 500;
+            color: #94a3b8;
+            transition: all 0.2s;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 12px;
+            position: relative;
+            user-select: none;
+        }
+        .nav-item.active {
+            color: #0066ff;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            line-height: 1;
+            transition: all 0.2s;
+        }
+        .nav-item.active .nav-icon {
+            transform: scale(1.05);
+        }
+        .nav-item .nav-label {
+            font-size: 10px;
+            letter-spacing: 0.01em;
+        }
+        .nav-item .nav-badge {
+            position: absolute;
+            top: 0;
+            right: -2px;
+            background: #ef4444;
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Confetti-like success */
+        @keyframes success-pop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .success-pop {
+            animation: success-pop 0.5s ease-out forwards;
+        }
+
+        /* Scrollable container */
+        .scroll-container {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+        .scroll-container::-webkit-scrollbar {
+            width: 3px;
+        }
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* Safe area top */
+        .safe-top {
+            padding-top: max(12px, env(safe-area-inset-top, 0px));
+        }
+
+        .safe-bottom {
+            padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- React and dependencies from CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js">
+    </script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js">
+    </script>
+    <script>
+        const { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext, memo } = React;
+        const { createRoot } = ReactDOM;
+
+        // ============================================================
+        // 1. MOCK DATA GENERATOR
+        // ============================================================
+        function generateMockData() {
+            const customers = [];
+            const names = ['Rajesh Kumar', 'Priya Sharma', 'Amit Singh', 'Neha Patel', 'Vikram Reddy',
+                'Sneha Desai', 'Arjun Nair', 'Kavita Jain', 'Rahul Gupta', 'Meera Iyer',
+                'Suresh Babu', 'Anjali Menon', 'Deepak Joshi', 'Pooja Rao', 'Ravi Shankar',
+                'Lakshmi Narayan', 'Ganesh Pillai', 'Sarita Devi', 'Mohan Das', 'Radhika Krishnan',
+                'Kiran Kumar', 'Sita Sharma', 'Ramesh Patel', 'Geeta Reddy', 'Ajay Singh'
+            ];
+            const products = ['Groceries', 'Electronics', 'Clothing', 'Restaurant', 'Pharmacy', 'Furniture', 'Hardware',
+                'Books', 'Toys', 'Jewelry'
+            ];
+
+            for (let i = 0; i < 45; i++) {
+                const name = names[i % names.length] + (i >= names.length ? ` ${Math.floor(i / names.length) + 1}` : '');
+                const totalPurchases = Math.floor(Math.random() * 18) + 1;
+                const lastPurchaseDays = Math.floor(Math.random() * 60);
+                customers.push({
+                    id: `CUST-${String(i + 1).padStart(3, '0')}`,
+                    name: name,
+                    phone: `+91 9${String(Math.floor(100000000 + Math.random() * 900000000))}`,
+                    totalPurchases: totalPurchases,
+                    totalSpent: Math.round((Math.random() * 15000 + 500) * 100) / 100,
+                    lastPurchaseDays: lastPurchaseDays,
+                    isRepeat: totalPurchases > 3,
+                    isHighValue: totalPurchases > 5 && Math.random() > 0.6,
+                    isInactive: lastPurchaseDays > 30,
+                    segment: totalPurchases > 8 ? 'high' : totalPurchases > 3 ? 'medium' : 'low',
+                    avgOrderValue: Math.round((Math.random() * 1200 + 200) * 100) / 100,
+                });
+            }
+
+            const transactions = [];
+            const statuses = ['success', 'failed'];
+            const failureReasons = ['UPI_TIMEOUT', 'INSUFFICIENT_BALANCE', 'CUSTOMER_CANCELLED', 'NETWORK_FAILURE',
+                'BANK_DECLINED', 'UNKNOWN'
+            ];
+            const paymentMethods = ['UPI', 'Card', 'Net Banking', 'Wallet'];
+            const now = Date.now();
+            const dayMs = 86400000;
+
+            // Generate ~1200 transactions over last 30 days
+            for (let i = 0; i < 1200; i++) {
+                const dateOffset = Math.floor(Math.random() * 30);
+                const hour = Math.floor(Math.random() * 24);
+                const minute = Math.floor(Math.random() * 60);
+                const ts = now - (dateOffset * dayMs) - (hour * 3600000) - (minute * 60000);
+                const customer = customers[Math.floor(Math.random() * customers.length)];
+                const amount = Math.round((Math.random() * 2500 + 50) * 100) / 100;
+                const isFailed = Math.random() < 0.12;
+                const status = isFailed ? 'failed' : 'success';
+                const reason = isFailed ? failureReasons[Math.floor(Math.random() * failureReasons.length)] : null;
+
+                transactions.push({
+                    transactionId: `TXN-${String(i + 1).padStart(6, '0')}`,
+                    customerId: customer.id,
+                    customerName: customer.name,
+                    amount: amount,
+                    timestamp: new Date(ts).toISOString(),
+                    paymentMethod: paymentMethods[Math.floor(Math.random() * paymentMethods.length)],
+                    status: status,
+                    failureReason: reason,
+                    merchantId: 'MERCH-001',
+                    customerType: customer.segment,
+                    retryAttempt: isFailed ? Math.floor(Math.random() * 3) : 0,
+                    settlementStatus: status === 'success' ? 'settled' : 'pending',
+                    product: products[Math.floor(Math.random() * products.length)],
+                });
+            }
+
+            // Sort by timestamp descending
+            transactions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            return {
+                merchant: {
+                    id: 'MERCH-001',
+                    name: 'Rajesh General Store',
+                    category: 'Kirana',
+                    location: 'Hyderabad',
+                    since: '2021-03-15',
+                    email: 'rajesh@generalstore.com',
+                    phone: '+91 98765 43210',
+                },
+                customers,
+                transactions,
+            };
+        }
+
+        // ============================================================
+        // 2. ANALYTICS ENGINE
+        // ============================================================
+        class AnalyticsEngine {
+            constructor(data) {
+                this.data = data;
+                this.transactions = data.transactions;
+                this.customers = data.customers;
+            }
+
+            getToday() {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                return today.toISOString();
+            }
+
+            getTransactionsForDate(date) {
+                const d = new Date(date);
+                d.setHours(0, 0, 0, 0);
+                const next = new Date(d);
+                next.setDate(next.getDate() + 1);
+                return this.transactions.filter(t => {
+                    const ts = new Date(t.timestamp);
+                    return ts >= d && ts < next;
+                });
+            }
+
+            getTodayTransactions() {
+                return this.getTransactionsForDate(new Date());
+            }
+
+            getFailedToday() {
+                return this.getTodayTransactions().filter(t => t.status === 'failed');
+            }
+
+            getSuccessToday() {
+                return this.getTodayTransactions().filter(t => t.status === 'success');
+            }
+
+            getRevenueToday() {
+                return this.getSuccessToday().reduce((sum, t) => sum + t.amount, 0);
+            }
+
+            getFailedTotalToday() {
+                return this.getFailedToday().reduce((sum, t) => sum + t.amount, 0);
+            }
+
+            getRevenueAtRisk() {
+                const failed = this.getFailedToday();
+                // Consider only failures that are potentially recoverable
+                const recoverableReasons = ['UPI_TIMEOUT', 'INSUFFICIENT_BALANCE', 'NETWORK_FAILURE', 'BANK_DECLINED'];
+                const recoverable = failed.filter(t => recoverableReasons.includes(t.failureReason) || !t.failureReason);
+                return recoverable.reduce((sum, t) => sum + t.amount, 0);
+            }
+
+            getPotentialRecovery() {
+                const failed = this.getFailedToday();
+                const recoverableReasons = ['UPI_TIMEOUT', 'INSUFFICIENT_BALANCE', 'NETWORK_FAILURE', 'BANK_DECLINED'];
+                const recoverable = failed.filter(t => recoverableReasons.includes(t.failureReason) || !t.failureReason);
+                // Simulate that ~70% of recoverable can actually be recovered
+                const total = recoverable.reduce((sum, t) => sum + t.amount, 0);
+                return Math.round(total * 0.68 * 100) / 100;
+            }
+
+            getFailureBreakdown() {
+                const failed = this.getFailedToday();
+                const breakdown = {};
+                failed.forEach(t => {
+                    const reason = t.failureReason || 'UNKNOWN';
+                    breakdown[reason] = (breakdown[reason] || 0) + t.amount;
+                });
+                return breakdown;
+            }
+
+            getFailureCounts() {
+                const failed = this.getFailedToday();
+                const counts = {};
+                failed.forEach(t => {
+                    const reason = t.failureReason || 'UNKNOWN';
+                    counts[reason] = (counts[reason] || 0) + 1;
+                });
+                return counts;
+            }
+
+            getHighIntentCustomers() {
+                const failed = this.getFailedToday();
+                const customerMap = {};
+                failed.forEach(t => {
+                    if (!customerMap[t.customerId]) {
+                        customerMap[t.customerId] = {
+                            customerId: t.customerId,
+                            name: t.customerName,
+                            failedAmount: 0,
+                            failures: 0,
+                            lastAttempt: t.timestamp,
+                        };
+                    }
+                    customerMap[t.customerId].failedAmount += t.amount;
+                    customerMap[t.customerId].failures += 1;
+                    if (t.timestamp > customerMap[t.customerId].lastAttempt) {
+                        customerMap[t.customerId].lastAttempt = t.timestamp;
+                    }
+                });
+
+                // Score each customer
+                const scored = Object.values(customerMap).map(c => {
+                    const customerData = this.customers.find(cust => cust.id === c.customerId);
+                    const prevPurchases = customerData ? customerData.totalPurchases : 0;
+                    const recency = customerData ? Math.max(0, 1 - customerData.lastPurchaseDays / 60) : 0.5;
+                    const amountScore = Math.min(1, c.failedAmount / 2000);
+                    const freqScore = Math.min(1, c.failures / 5);
+                    const historyScore = Math.min(1, prevPurchases / 10);
+
+                    const probability = Math.round((historyScore * 0.35 + recency * 0.25 + amountScore * 0.25 + freqScore *
+                        0.15) * 100);
+                    return {
+                        ...c,
+                        previousPurchases: prevPurchases,
+                        recoveryProbability: Math.min(95, Math.max(15, probability)),
+                        lastPurchaseDays: customerData ? customerData.lastPurchaseDays : 30,
+                    };
+                });
+
+                // Sort by probability descending
+                scored.sort((a, b) => b.recoveryProbability - a.recoveryProbability);
+                return scored;
+            }
+
+            getFailurePatterns() {
+                const failed = this.getFailedToday();
+                const hourly = {};
+                failed.forEach(t => {
+                    const hour = new Date(t.timestamp).getHours();
+                    hourly[hour] = (hourly[hour] || 0) + 1;
+                });
+                // Find peak hour
+                let peakHour = 0;
+                let peakCount = 0;
+                Object.entries(hourly).forEach(([hour, count]) => {
+                    if (count > peakCount) {
+                        peakCount = count;
+                        peakHour = parseInt(hour);
+                    }
+                });
+                return {
+                    hourly,
+                    peakHour,
+                    peakCount,
+                    total: failed.length,
+                };
+            }
+
+            getRecoveryImpact() {
+                const potential = this.getPotentialRecovery();
+                const highIntentCount = this.getHighIntentCustomers().length;
+                const recoveredRevenue = Math.round(potential * 0.72 * 100) / 100;
+                const customersRecovered = highIntentCount === 0 ? 0 : Math.max(1, Math.round(highIntentCount * 0.72));
+                return {
+                    recoveredRevenue,
+                    customersRecovered: Math.min(customersRecovered, highIntentCount),
+                    actionsExecuted: highIntentCount > 0 ? 1 : 0,
+                    recoveryRate: potential > 0 ? Math.round((recoveredRevenue / potential) * 100) : 0,
+                };
+            }
+
+            getBusinessInsights() {
+                const today = this.getTodayTransactions();
+                const yesterday = this.getTransactionsForDate(new Date(Date.now() - 86400000));
+                const todayRevenue = today.filter(t => t.status === 'success').reduce((s, t) => s + t.amount, 0);
+                const yesterdayRevenue = yesterday.filter(t => t.status === 'success').reduce((s, t) => s + t.amount, 0);
+                const revenueChange = yesterdayRevenue > 0 ? ((todayRevenue - yesterdayRevenue) / yesterdayRevenue) * 100 :
+                    0;
+
+                const failedToday = today.filter(t => t.status === 'failed').length;
+                const failedYesterday = yesterday.filter(t => t.status === 'failed').length;
+                const failureChange = failedYesterday > 0 ? ((failedToday - failedYesterday) / failedYesterday) * 100 : 0;
+
+                const patterns = this.getFailurePatterns();
+                const recoveryImpact = this.getRecoveryImpact();
+
+                return {
+                    revenue: todayRevenue,
+                    transactions: today.length,
+                    successRate: today.length > 0 ? (today.filter(t => t.status === 'success').length / today.length) *
+                        100 : 0,
+                    failedCount: failedToday,
+                    revenueAtRisk: this.getRevenueAtRisk(),
+                    potentialRecovery: this.getPotentialRecovery(),
+                    recoveredRevenue: recoveryImpact.recoveredRevenue,
+                    recoveryRate: recoveryImpact.recoveryRate,
+                    revenueChange: revenueChange,
+                    failureChange: failureChange,
+                    peakFailureHour: patterns.peakHour,
+                    peakFailureCount: patterns.peakCount,
+                    highIntentCustomers: this.getHighIntentCustomers().length,
+                };
+            }
+        }
+
+        // ============================================================
+        // 3. AI AGENT
+        // ============================================================
+        class AIAgent {
+            constructor(analytics) {
+                this.analytics = analytics;
+                this.context = {};
+            }
+
+            async process(input, language = 'english') {
+                const lower = input.toLowerCase();
+                const intent = this.detectIntent(lower);
+                const entities = this.extractEntities(lower);
+
+                let response = await this.planAndExecute(intent, entities, language);
+                return response;
+            }
+
+            detectIntent(input) {
+                if (input.includes('recover') || input.includes('recovery') || input.includes('paise') || input.includes(
+                        'paisa') || input.includes('fas') || input.includes('at risk') || input.includes('kitna')) {
+                    if (input.includes('how much') || input.includes('kitna') || input.includes('kya') || input.includes(
+                            'what')) {
+                        return 'GET_RECOVERY_OPPORTUNITY';
+                    }
+                    return 'RECOVER_ACTION';
+                }
+                if (input.includes('fail') || input.includes('kyun') || input.includes('why') || input.includes('reason') ||
+                    input.includes('timeout') || input.includes('network') || input.includes('balance')) {
+                    return 'EXPLAIN_FAILURES';
+                }
+                if (input.includes('sales') || input.includes('business') || input.includes('kaisa') || input.includes(
+                        'perform') || input.includes('today') || input.includes('aaj') || input.includes('revenue')) {
+                    return 'GET_SUMMARY';
+                }
+                if (input.includes('customer') || input.includes('gahak') || input.includes('who') || input.includes('kaun')) {
+                    return 'GET_CUSTOMERS';
+                }
+                if (input.includes('campaign') || input.includes('message') || input.includes('remind') || input.includes(
+                        'bhejo') || input.includes('send')) {
+                    return 'CREATE_CAMPAIGN';
+                }
+                if (input.includes('growth') || input.includes('opportunity') || input.includes('loyalty') || input.includes(
+                        'inactive')) {
+                    return 'GROWTH_RADAR';
+                }
+                return 'GENERAL_QUERY';
+            }
+
+            extractEntities(input) {
+                const entities = {};
+                // Extract amount
+                const amountMatch = input.match(/(\d+)\s*(?:rs|₹|rupees?|hazaar|thousand)/i);
+                if (amountMatch) {
+                    entities.amount = parseInt(amountMatch[1]);
+                }
+                // Extract customer count
+                const countMatch = input.match(/(\d+)\s*(?:customer|gahak|log|people)/i);
+                if (countMatch) {
+                    entities.count = parseInt(countMatch[1]);
+                }
+                return entities;
+            }
+
+            async planAndExecute(intent, entities, language) {
+                const translations = this.getTranslations(language);
+
+                switch (intent) {
+                    case 'GET_RECOVERY_OPPORTUNITY': {
+                        const potential = this.analytics.getPotentialRecovery();
+                        const failed = this.analytics.getFailedToday();
+                        const highIntent = this.analytics.getHighIntentCustomers();
+                        const patterns = this.analytics.getFailurePatterns();
+
+                        return {
+                            intent: 'RECOVERY_OPPORTUNITY',
+                            answer: translations.recoveryOpportunity
+                                .replace('{{potential}}', `₹${potential.toLocaleString()}`)
+                                .replace('{{count}}', highIntent.length),
+                            confidence: 0.91,
+                            data: {
+                                failedTransactions: failed.length,
+                                highIntentCustomers: highIntent.length,
+                                potentialRecovery: potential,
+                                peakHour: patterns.peakHour,
+                                peakCount: patterns.peakCount,
+                            },
+                            recommendedAction: {
+                                type: 'RECOVERY_CAMPAIGN',
+                                requiresApproval: true,
+                                label: translations.recoverButton,
+                            },
+                            actions: ['SHOW_CUSTOMERS', 'RECOVER_REVENUE'],
+                        };
+                    }
+
+                    case 'EXPLAIN_FAILURES': {
+                        const failed = this.analytics.getFailedToday();
+                        const breakdown = this.analytics.getFailureBreakdown();
+                        const counts = this.analytics.getFailureCounts();
+                        const patterns = this.analytics.getFailurePatterns();
+                        const highIntent = this.analytics.getHighIntentCustomers();
+
+                        const reasons = Object.entries(breakdown)
+                            .sort((a, b) => b[1] - a[1])
+                            .slice(0, 3)
+                            .map(([reason, amount]) => {
+                                const label = this.getFailureLabel(reason, language);
+                                return `${label}: ₹${amount.toLocaleString()}`;
+                            })
+                            .join(', ');
+
+                        return {
+                            intent: 'EXPLAIN_FAILURES',
+                            answer: translations.failureExplanation
+                                .replace('{{count}}', failed.length)
+                                .replace('{{peakHour}}', `${patterns.peakHour}:00`)
+                                .replace('{{peakCount}}', patterns.peakCount)
+                                .replace('{{reasons}}', reasons)
+                                .replace('{{highIntent}}', highIntent.length),
+                            confidence: 0.94,
+                            data: {
+                                failedCount: failed.length,
+                                peakHour: patterns.peakHour,
+                                peakCount: patterns.peakCount,
+                                breakdown: breakdown,
+                                highIntentCount: highIntent.length,
+                            },
+                            recommendedAction: {
+                                type: 'SHOW_CUSTOMERS',
+                                requiresApproval: false,
+                                label: translations.viewCustomers,
+                            },
+                            actions: ['SHOW_CUSTOMERS', 'RECOVER_REVENUE'],
+                        };
+                    }
+
+                    case 'GET_SUMMARY': {
+                        const insights = this.analytics.getBusinessInsights();
+                        const changeEmoji = insights.revenueChange > 0 ? '📈' : '📉';
+                        const changeText = Math.abs(insights.revenueChange).toFixed(1);
+
+                        return {
+                            intent: 'SUMMARY',
+                            answer: translations.businessSummary
+                                .replace('{{revenue}}', `₹${insights.revenue.toLocaleString()}`)
+                                .replace('{{change}}', `${changeEmoji} ${changeText}%`)
+                                .replace('{{transactions}}', insights.transactions)
+                                .replace('{{failed}}', insights.failedCount)
+                                .replace('{{atRisk}}', `₹${insights.revenueAtRisk.toLocaleString()}`),
+                            confidence: 0.97,
+                            data: insights,
+                            actions: ['VIEW_INSIGHTS', 'RECOVER_REVENUE'],
+                        };
+                    }
+
+                    case 'GET_CUSTOMERS': {
+                        const highIntent = this.analytics.getHighIntentCustomers();
+                        const top = highIntent.slice(0, 5);
+                        const names = top.map(c => c.name).join(', ');
+                        return {
+                            intent: 'CUSTOMERS',
+                            answer: translations.customersList
+                                .replace('{{count}}', highIntent.length)
+                                .replace('{{names}}', names),
+                            confidence: 0.89,
+                            data: {
+                                customers: highIntent,
+                            },
+                            actions: ['SHOW_CUSTOMERS', 'RECOVER_REVENUE'],
+                        };
+                    }
+
+                    case 'CREATE_CAMPAIGN': {
+                        const highIntent = this.analytics.getHighIntentCustomers();
+                        const potential = this.analytics.getPotentialRecovery();
+                        const messages = this.generateCampaignMessages(language);
+
+                        return {
+                            intent: 'CAMPAIGN_READY',
+                            answer: translations.campaignReady
+                                .replace('{{count}}', highIntent.length)
+                                .replace('{{potential}}', `₹${potential.toLocaleString()}`),
+                            confidence: 0.92,
+                            data: {
+                                customers: highIntent,
+                                potentialRecovery: potential,
+                                messages: messages,
+                            },
+                            recommendedAction: {
+                                type: 'APPROVE_CAMPAIGN',
+                                requiresApproval: true,
+                                label: translations.approveButton,
+                            },
+                            actions: ['PREVIEW_CAMPAIGN', 'APPROVE_CAMPAIGN'],
+                        };
+                    }
+
+                    case 'RECOVER_ACTION': {
+                        const potential = this.analytics.getPotentialRecovery();
+                        const highIntent = this.analytics.getHighIntentCustomers();
+
+                        if (highIntent.length === 0) {
+                            return {
+                                intent: 'NO_RECOVERY',
+                                answer: translations.noRecovery,
+                                confidence: 0.99,
+                                data: {},
+                                actions: [],
+                            };
+                        }
+
+                        return {
+                            intent: 'RECOVER_ACTION',
+                            answer: translations.recoverAction
+                                .replace('{{count}}', highIntent.length)
+                                .replace('{{potential}}', `₹${potential.toLocaleString()}`),
+                            confidence: 0.93,
+                            data: {
+                                customers: highIntent,
+                                potentialRecovery: potential,
+                            },
+                            recommendedAction: {
+                                type: 'EXECUTE_RECOVERY',
+                                requiresApproval: true,
+                                label: translations.recoverButton,
+                            },
+                            actions: ['EXECUTE_RECOVERY'],
+                        };
+                    }
+
+                    case 'GROWTH_RADAR': {
+                        const inactive = this.analytics.customers.filter(c => c.isInactive);
+                        const repeat = this.analytics.customers.filter(c => c.isRepeat);
+                        const highValue = this.analytics.customers.filter(c => c.isHighValue);
+
+                        return {
+                            intent: 'GROWTH_RADAR',
+                            answer: translations.growthRadar
+                                .replace('{{inactive}}', inactive.length)
+                                .replace('{{repeat}}', repeat.length)
+                                .replace('{{highValue}}', highValue.length),
+                            confidence: 0.88,
+                            data: {
+                                inactive: inactive,
+                                repeat: repeat,
+                                highValue: highValue,
+                            },
+                            actions: ['VIEW_GROWTH'],
+                        };
+                    }
+
+                    default: {
+                        return {
+                            intent: 'GENERAL',
+                            answer: translations.generalHelp,
+                            confidence: 0.7,
+                            data: {},
+                            actions: ['RECOVER_REVENUE', 'VIEW_INSIGHTS'],
+                        };
+                    }
+                }
+            }
+
+            getFailureLabel(reason, language) {
+                const labels = {
+                    'UPI_TIMEOUT': { english: 'UPI timeout', hindi: 'UPI टाइमआउट', hinglish: 'UPI timeout' },
+                    'INSUFFICIENT_BALANCE': { english: 'Insufficient balance', hindi: 'अपर्याप्त बैलेंस',
+                    hinglish: 'Insufficient balance' },
+                    'CUSTOMER_CANCELLED': { english: 'Customer cancelled', hindi: 'ग्राहक ने रद्द किया',
+                    hinglish: 'Customer cancelled' },
+                    'NETWORK_FAILURE': { english: 'Network failure', hindi: 'नेटवर्क विफलता', hinglish: 'Network failure' },
+                    'BANK_DECLINED': { english: 'Bank declined', hindi: 'बैंक ने अस्वीकार किया', hinglish: 'Bank declined' },
+                    'UNKNOWN': { english: 'Unknown', hindi: 'अज्ञात', hinglish: 'Unknown' },
+                };
+                return labels[reason]?.[language] || reason;
+            }
+
+            getTranslations(language) {
+                const t = {
+                    english: {
+                        recoveryOpportunity: 'Based on today\'s failed transactions, approximately {{potential}} appears recoverable. {{count}} customers show high recovery probability.',
+                        failureExplanation: '{{count}} payments failed today. Most failures occurred between {{peakHour}} ({{peakCount}} failures). Top reasons: {{reasons}}. {{highIntent}} customers haven\'t retried yet.',
+                        businessSummary: 'Today\'s revenue is {{revenue}} {{change}}. {{transactions}} transactions, {{failed}} failed. Revenue at risk: {{atRisk}}.',
+                        customersList: '{{count}} customers need attention. Top: {{names}}.',
+                        campaignReady: 'Ready to send retry reminders to {{count}} customers. Potential recovery: {{potential}}.',
+                        recoverAction: 'Found {{count}} high-intent customers. Potential recovery: {{potential}}.',
+                        noRecovery: 'No recoverable transactions found today. Great job!',
+                        growthRadar: '{{inactive}} inactive customers, {{repeat}} repeat customers, {{highValue}} high-value customers.',
+                        generalHelp: 'I can help you recover lost revenue, explain payment failures, or provide business insights. Try asking: "What\'s my recovery opportunity?" or "Why are payments failing?"',
+                        recoverButton: 'Recover Revenue',
+                        viewCustomers: 'View Customers',
+                        approveButton: 'Approve & Recover',
+                        sendReminder: 'Send Retry Reminder',
+                        campaignSent: 'Recovery campaign sent to {{count}} customers.',
+                    },
+                    hindi: {
+                        recoveryOpportunity: 'आज के असफल लेनदेन के आधार पर, लगभग {{potential}} वसूली योग्य दिखता है। {{count}} ग्राहकों में उच्च वसूली संभावना है।',
+                        failureExplanation: 'आज {{count}} भुगतान विफल रहे। अधिकांश विफलताएं {{peakHour}} और {{peakCount}} विफलताओं के बीच हुईं। मुख्य कारण: {{reasons}}। {{highIntent}} ग्राहकों ने अभी तक पुनः प्रयास नहीं किया है।',
+                        businessSummary: 'आज का राजस्व {{revenue}} {{change}} है। {{transactions}} लेनदेन, {{failed}} विफल। जोखिम में राजस्व: {{atRisk}}।',
+                        customersList: '{{count}} ग्राहकों पर ध्यान देने की आवश्यकता है। मुख्य: {{names}}।',
+                        campaignReady: '{{count}} ग्राहकों को रिमाइंडर भेजने के लिए तैयार। संभावित वसूली: {{potential}}।',
+                        recoverAction: '{{count}} उच्च-इरादे वाले ग्राहक मिले। संभावित वसूली: {{potential}}।',
+                        noRecovery: 'आज कोई वसूली योग्य लेनदेन नहीं मिला। बहुत अच्छे!',
+                        growthRadar: '{{inactive}} निष्क्रिय ग्राहक, {{repeat}} बार-बार आने वाले ग्राहक, {{highValue}} उच्च-मूल्य वाले ग्राहक।',
+                        generalHelp: 'मैं आपको खोए हुए राजस्व को वसूलने, भुगतान विफलताओं की व्याख्या करने या व्यावसायिक अंतर्दृष्टि प्रदान करने में मदद कर सकता हूँ। पूछें: "मेरी वसूली का अवसर क्या है?" या "भुगतान क्यों विफल हो रहे हैं?"',
+                        recoverButton: 'राजस्व वसूलें',
+                        viewCustomers: 'ग्राहक देखें',
+                        approveButton: 'अनुमोदन करें और वसूलें',
+                        sendReminder: 'रिमाइंडर भेजें',
+                        campaignSent: '{{count}} ग्राहकों को रिकवरी अभियान भेजा गया।',
+                    },
+                    hinglish: {
+                        recoveryOpportunity: 'Aaj ke failed transactions ke hisaab se, approximately {{potential}} recoverable lag raha hai. {{count}} customers mein high recovery probability hai.',
+                        failureExplanation: 'Aaj {{count}} payments fail hue. Zyada tar failures {{peakHour}} aur {{peakCount}} failures ke beech mein hue. Main reasons: {{reasons}}। {{highIntent}} customers ne abhi tak retry nahi kiya.',
+                        businessSummary: 'Aaj ka revenue {{revenue}} {{change}} hai। {{transactions}} transactions, {{failed}} fail। Risk mein revenue: {{atRisk}}।',
+                        customersList: '{{count}} customers pe dhyan dena hai। Main: {{names}}।',
+                        campaignReady: '{{count}} customers ko reminder bhejne ke liye ready। Potential recovery: {{potential}}।',
+                        recoverAction: '{{count}} high-intent customers mile। Potential recovery: {{potential}}।',
+                        noRecovery: 'Aaj koi recoverable transaction nahi mila। Bahut badhiya!',
+                        growthRadar: '{{inactive}} inactive customers, {{repeat}} repeat customers, {{highValue}} high-value customers।',
+                        generalHelp: 'Main aapko lost revenue recover karne, payment failures explain karne, ya business insights dene mein help kar sakta hoon। Poochho: "Meri recovery opportunity kya hai?" ya "Payment kyun fail ho rahe hain?"',
+                        recoverButton: 'Revenue Recover Karein',
+                        viewCustomers: 'Customers Dekhein',
+                        approveButton: 'Approve Karein aur Recover Karein',
+                        sendReminder: 'Reminder Bhejein',
+                        campaignSent: '{{count}} customers ko recovery campaign bhej diya gaya।',
+                    }
+                };
+                return t[language] || t.english;
+            }
+
+            generateCampaignMessages(language) {
+                const messages = {
+                    english: {
+                        title: 'Payment Retry Reminder',
+                        body: 'Hi {{name}}, your recent payment of ₹{{amount}} could not be completed. You can retry your payment securely using Paytm. Please complete your order.',
+                        cta: 'Retry Payment',
+                    },
+                    hindi: {
+                        title: 'भुगतान पुनः प्रयास रिमाइंडर',
+                        body: 'नमस्ते {{name}}, आपका ₹{{amount}} का हालिया भुगतान पूरा नहीं हो पाया। आप Paytm के माध्यम से सुरक्षित रूप से पुनः भुगतान कर सकते हैं। कृपया अपना ऑर्डर पूरा करें।',
+                        cta: 'पुनः भुगतान करें',
+                    },
+                    hinglish: {
+                        title: 'Payment Retry Reminder',
+                        body: 'Hi {{name}}, aapka ₹{{amount}} ka recent payment complete nahi ho paya। Aap Paytm se safely payment dobara try kar sakte hain। Please apna order complete karein।',
+                        cta: 'Payment Retry Karein',
+                    }
+                };
+                return messages[language] || messages.english;
+            }
+
+            async generateCampaignWithTranslation(customers, language) {
+                const base = this.generateCampaignMessages(language);
+                return customers.map(c => ({
+                    ...c,
+                    message: base.body.replace('{{name}}', c.name).replace('{{amount}}', c.failedAmount.toFixed(0)),
+                    title: base.title,
+                    cta: base.cta,
+                }));
+            }
+        }
+
+        // ============================================================
+        // 4. LOGITECH ACTION SIMULATOR
+        // ============================================================
+        class LogitechSimulator {
+            constructor() {
+                this.actions = [
+                    { id: 'pulse', label: 'Business Pulse', icon: '📊', color: '#0066ff' },
+                    { id: 'explain', label: 'Explain', icon: '💡', color: '#8b5cf6' },
+                    { id: 'recover', label: 'Recover', icon: '💰', color: '#22c55e' },
+                    { id: 'opportunity', label: 'Opportunity', icon: '🚀', color: '#f59e0b' },
+                    { id: 'risk', label: 'Risk', icon: '⚠️', color: '#ef4444' },
+                    { id: 'campaign', label: 'Campaign', icon: '📨', color: '#3b82f6' },
+                    { id: 'execute', label: 'Execute', icon: '⚡', color: '#8b5cf6' },
+                    { id: 'voice', label: 'Voice', icon: '🎤', color: '#ec4899' },
+                ];
+                this.callbacks = [];
+            }
+
+            onAction(callback) {
+                this.callbacks.push(callback);
+                return () => {
+                    this.callbacks = this.callbacks.filter(cb => cb !== callback);
+                };
+            }
+
+            trigger(actionId, data) {
+                const action = this.actions.find(a => a.id === actionId);
+                if (action) {
+                    this.callbacks.forEach(cb => cb(actionId, action, data));
+                    return true;
+                }
+                return false;
+            }
+
+            getActions() {
+                return this.actions;
+            }
+        }
+
+        // ============================================================
+        // 5. APP CONTEXT
+        // ============================================================
+        const AppContext = React.createContext();
+
+        const AppProvider = ({ children }) => {
+            const [data] = useState(() => generateMockData());
+            const [analytics] = useState(() => new AnalyticsEngine(data));
+            const [agent] = useState(() => new AIAgent(analytics));
+            const [logitech] = useState(() => new LogitechSimulator());
+
+            const [language, setLanguage] = useState('english');
+            const [currentScreen, setCurrentScreen] = useState('home');
+            const [selectedCustomers, setSelectedCustomers] = useState([]);
+            const [campaignGenerated, setCampaignGenerated] = useState(null);
+            const [recoveryExecuted, setRecoveryExecuted] = useState(false);
+            const [recoveryResult, setRecoveryResult] = useState(null);
+            const [aiResponse, setAiResponse] = useState(null);
+            const [isAiThinking, setIsAiThinking] = useState(false);
+            const [chatHistory, setChatHistory] = useState([]);
+            const [showLogitechSimulator, setShowLogitechSimulator] = useState(false);
+            const [logitechAction, setLogitechAction] = useState(null);
+            const [demoMode, setDemoMode] = useState(true);
+            const [notifications, setNotifications] = useState([]);
+
+            // Derived data
+            const todayTx = useMemo(() => analytics.getTodayTransactions(), [analytics]);
+            const failedToday = useMemo(() => analytics.getFailedToday(), [analytics]);
+            const successToday = useMemo(() => analytics.getSuccessToday(), [analytics]);
+            const revenueToday = useMemo(() => analytics.getRevenueToday(), [analytics]);
+            const revenueAtRisk = useMemo(() => analytics.getRevenueAtRisk(), [analytics]);
+            const potentialRecovery = useMemo(() => analytics.getPotentialRecovery(), [analytics]);
+            const highIntent = useMemo(() => analytics.getHighIntentCustomers(), [analytics]);
+            const failureBreakdown = useMemo(() => analytics.getFailureBreakdown(), [analytics]);
+            const insights = useMemo(() => analytics.getBusinessInsights(), [analytics]);
+
+            // Add notification
+            const addNotification = useCallback((message, type = 'info') => {
+                const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+                setNotifications(prev => [...prev, { id, message, type, timestamp: new Date() }]);
+                window.setTimeout(() => {
+                    setNotifications(prev => prev.filter(notification => notification.id !== id));
+                }, 5000);
+            }, []);
+
+            const handleLogitechRecover = useCallback(async () => {
+                const response = await agent.process('recover revenue', language);
+                setAiResponse(response);
+                setCurrentScreen('recovery');
+                addNotification('Logitech: Recover action triggered', 'success');
+            }, [agent, language]);
+
+            const handleLogitechExplain = useCallback(async () => {
+                const response = await agent.process('why are payments failing', language);
+                setAiResponse(response);
+                setCurrentScreen('explain');
+                addNotification('Logitech: Explain action triggered', 'info');
+            }, [agent, language]);
+
+            const handleLogitechPulse = useCallback(async () => {
+                const response = await agent.process('how is business today', language);
+                setAiResponse(response);
+                setCurrentScreen('home');
+                addNotification('Logitech: Business Pulse updated', 'info');
+            }, [agent, language]);
+
+            const handleLogitechCampaign = useCallback(async () => {
+                const response = await agent.process('create campaign', language);
+                setAiResponse(response);
+                if (response.intent === 'CAMPAIGN_READY') {
+                    const messages = await agent.generateCampaignWithTranslation(
+                        response.data.customers.slice(0, 5),
+                        language
+                    );
+                    setCampaignGenerated({
+                        customers: response.data.customers,
+                        messages,
+                        potentialRecovery: response.data.potentialRecovery,
+                    });
+                    setCurrentScreen('campaign');
+                }
+                addNotification('Logitech: Campaign action triggered', 'info');
+            }, [agent, language]);
+
+
+            // Logitech action handler
+            useEffect(() => {
+                const unsubscribe = logitech.onAction((actionId, action, data) => {
+                    setLogitechAction({ actionId, action, data });
+                    addNotification(`Logitech: ${action.label} triggered`, 'info');
+
+                    switch (actionId) {
+                        case 'recover':
+                            handleLogitechRecover();
+                            break;
+                        case 'explain':
+                            handleLogitechExplain();
+                            break;
+                        case 'pulse':
+                            handleLogitechPulse();
+                            break;
+                        case 'campaign':
+                            handleLogitechCampaign();
+                            break;
+                        default:
+                            break;
+                    }
+                });
+
+                return unsubscribe;
+            }, [logitech, handleLogitechRecover, handleLogitechExplain, handleLogitechPulse, handleLogitechCampaign, addNotification]);
+
+            // Generate campaign
+            const generateCampaign = useCallback(async () => {
+                const response = await agent.process('create campaign', language);
+                setAiResponse(response);
+                if (response.intent === 'CAMPAIGN_READY') {
+                    const messages = await agent.generateCampaignWithTranslation(
+                        response.data.customers.slice(0, 5),
+                        language
+                    );
+                    setCampaignGenerated({
+                        customers: response.data.customers,
+                        messages,
+                        potentialRecovery: response.data.potentialRecovery,
+                    });
+                    setCurrentScreen('campaign');
+                }
+                return response;
+            }, [agent, language]);
+
+            // Execute recovery
+            const executeRecovery = useCallback(async () => {
+                const response = await agent.process('recover revenue', language);
+                setAiResponse(response);
+
+                if (response.intent === 'RECOVER_ACTION' || response.intent === 'CAMPAIGN_READY') {
+                    const customers = response.data.customers || highIntent;
+                    const potential = response.data.potentialRecovery || potentialRecovery;
+
+                    // Simulate execution
+                    setIsAiThinking(true);
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+
+                    const recovered = Math.round((potential * (0.6 + Math.random() * 0.25)) * 100) / 100;
+                    const recoveredCount = Math.min(customers.length, Math.floor(Math.random() * 6 + 3));
+
+                    setRecoveryResult({
+                        customers: customers,
+                        potentialRecovery: potential,
+                        recoveredRevenue: recovered,
+                        customersRecovered: recoveredCount,
+                        timestamp: new Date().toISOString(),
+                    });
+                    setRecoveryExecuted(true);
+                    setIsAiThinking(false);
+                    setCurrentScreen('success');
+                    addNotification(`✅ Recovered ₹${recovered.toLocaleString()}!`, 'success');
+                    return;
+                }
+
+                setIsAiThinking(false);
+                addNotification('No recoverable customers found.', 'info');
+            }, [agent, language, highIntent, potentialRecovery]);
+
+            // AI chat
+            const sendChatMessage = useCallback(async (message) => {
+                setIsAiThinking(true);
+                setChatHistory(prev => [...prev, { role: 'user', content: message, timestamp: new Date() }]);
+
+                try {
+                    const response = await agent.process(message, language);
+                    setAiResponse(response);
+
+                    let reply = response.answer;
+                    if (response.intent === 'RECOVERY_OPPORTUNITY' || response.intent === 'RECOVER_ACTION') {
+                        reply = response.answer;
+                    }
+
+                    setChatHistory(prev => [...prev, { role: 'ai', content: reply, timestamp: new Date(), data: response
+                            .data, actions: response.actions || [] }]);
+
+                    // Auto-navigate for certain intents
+                    if (response.intent === 'RECOVERY_OPPORTUNITY' && response.data.highIntentCustomers > 0) {
+                        setTimeout(() => setCurrentScreen('recovery'), 500);
+                    }
+                    if (response.intent === 'CAMPAIGN_READY') {
+                        const messages = await agent.generateCampaignWithTranslation(
+                            response.data.customers.slice(0, 5),
+                            language
+                        );
+                        setCampaignGenerated({
+                            customers: response.data.customers,
+                            messages,
+                            potentialRecovery: response.data.potentialRecovery,
+                        });
+                        setTimeout(() => setCurrentScreen('campaign'), 500);
+                    }
+                } catch (error) {
+                    setChatHistory(prev => [...prev, { role: 'ai', content: 'Sorry, something went wrong. Please try again.',
+                        timestamp: new Date() }]);
+                }
+                setIsAiThinking(false);
+            }, [agent, language]);
+
+            const value = {
+                data,
+                analytics,
+                agent,
+                logitech,
+                language,
+                setLanguage,
+                currentScreen,
+                setCurrentScreen,
+                selectedCustomers,
+                setSelectedCustomers,
+                campaignGenerated,
+                setCampaignGenerated,
+                recoveryExecuted,
+                setRecoveryExecuted,
+                recoveryResult,
+                aiResponse,
+                isAiThinking,
+                chatHistory,
+                sendChatMessage,
+                generateCampaign,
+                executeRecovery,
+                showLogitechSimulator,
+                setShowLogitechSimulator,
+                logitechAction,
+                setLogitechAction,
+                demoMode,
+                setDemoMode,
+                notifications,
+                addNotification,
+                // Derived
+                todayTx,
+                failedToday,
+                successToday,
+                revenueToday,
+                revenueAtRisk,
+                potentialRecovery,
+                highIntent,
+                failureBreakdown,
+                insights,
+            };
+
+            return React.createElement(AppContext.Provider, { value }, children);
+        };
+
+        const useApp = () => {
+            const ctx = React.useContext(AppContext);
+            if (!ctx) throw new Error('useApp must be used within AppProvider');
+            return ctx;
+        };
+
+        // ============================================================
+        // 6. SCREENS
+        // ============================================================
+
+        // --- Splash Screen ---
+        const SplashScreen = ({ onComplete }) => {
+            useEffect(() => {
+                const timer = setTimeout(onComplete, 1800);
+                return () => clearTimeout(timer);
+            }, [onComplete]);
+
+            return React.createElement('div', {
+                className: 'flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0066ff] to-[#0052cc] p-8 text-white'
+            },
+                React.createElement('div', { className: 'text-center slide-up' },
+                    React.createElement('div', { className: 'text-5xl font-black mb-2 tracking-tight' }, 'Apna'),
+                    React.createElement('div', { className: 'text-3xl font-bold mb-1 tracking-tight' }, 'PaytmAI'),
+                    React.createElement('div', { className: 'w-16 h-1 bg-white/40 mx-auto my-4 rounded-full' }),
+                    React.createElement('p', { className: 'text-white/80 text-sm font-light tracking-wide' },
+                        'Your AI-powered revenue recovery assistant'
+                    ),
+                    React.createElement('div', { className: 'mt-8 flex justify-center' },
+                        React.createElement('div', { className: 'typing-dots flex gap-1.5' },
+                            React.createElement('span', null),
+                            React.createElement('span', null),
+                            React.createElement('span', null)
+                        )
+                    ),
+                    React.createElement('div', { className: 'mt-6 text-white/40 text-xs' },
+                        'Hackathon Prototype · Hyderabad 2026'
+                    )
+                )
+            );
+        };
+
+        // --- Home Screen ---
+        const HomeScreen = () => {
+            const {
+                data,
+                revenueToday,
+                todayTx,
+                failedToday,
+                revenueAtRisk,
+                potentialRecovery,
+                highIntent,
+                insights,
+                setCurrentScreen,
+                language,
+                setLanguage,
+                sendChatMessage,
+                executeRecovery,
+                recoveryResult,
+                setShowLogitechSimulator,
+                demoMode,
+                notifications,
+            } = useApp();
+
+            const totalTx = todayTx?.length || 0;
+            const successRate = totalTx > 0 ? ((todayTx.filter(t => t.status === 'success').length / totalTx) * 100) : 0;
+
+            const langOptions = [
+                { key: 'english', label: 'English' },
+                { key: 'hindi', label: 'हिंदी' },
+                { key: 'hinglish', label: 'Hinglish' },
+            ];
+
+            const merchantName = data?.merchant?.name?.split(' ')[0] || 'Rajesh';
+
+            return React.createElement('div', { className: 'flex flex-col h-full bg-gray-50' },
+                // Header
+                React.createElement('div', { className: 'bg-white px-5 pt-5 pb-3 border-b border-gray-100 safe-top' },
+                    React.createElement('div', { className: 'flex justify-between items-start' },
+                        React.createElement('div', null,
+                            React.createElement('h1', { className: 'text-xl font-bold text-gray-900' },
+                                'Good morning, ', React.createElement('span', { className: 'text-[#0066ff]' },
+                                    merchantName), ' 👋'
+                            ),
+                            React.createElement('p', { className: 'text-sm text-gray-500 mt-0.5' },
+                                "Here's what your business needs to know today."
+                            )
+                        ),
+                        React.createElement('div', { className: 'flex items-center gap-2' },
+                            React.createElement('button', {
+                                onClick: () => setShowLogitechSimulator(true),
+                                className: 'bg-gray-900 text-white px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-lg'
+                            },
+                                React.createElement('span', null, '⌨️'),
+                                'Logitech'
+                            ),
+                            React.createElement('button', {
+                                onClick: () => setShowLogitechSimulator(true),
+                                'aria-label': 'Open notifications and actions',
+                                className: 'relative w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-gray-200 transition'
+                            },
+                                '🔔',
+                                notifications.length > 0 && React.createElement('span', { className: 'absolute -top-0.5 -right-0.5 w-3 h-3 bg-red-500 rounded-full text-[8px] text-white flex items-center justify-center font-bold' },
+                                    notifications.length
+                                )
+                            )
+                        )
+                    ),
+                    // Language switcher
+                    React.createElement('div', { className: 'flex gap-1.5 mt-3' },
+                        langOptions.map(lang =>
+                            React.createElement('button', {
+                                key: lang.key,
+                                onClick: () => setLanguage(lang.key),
+                                className: `lang-pill ${language === lang.key ? 'active' : 'inactive'}`
+                            }, lang.label)
+                        )
+                    )
+                ),
+
+                // Notifications
+                notifications.length > 0 && React.createElement('div', { className: 'px-5 pt-2' },
+                    notifications.slice(-1).map(n =>
+                        React.createElement('div', {
+                            key: n.id,
+                            className: `text-sm p-2.5 rounded-xl ${n.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' :
+                            n.type === 'error' ? 'bg-red-50 text-red-700 border border-red-200' :
+                            'bg-blue-50 text-blue-700 border border-blue-200'} slide-up`
+                        }, n.message)
+                    )
+                ),
+
+                // Main content
+                React.createElement('div', { className: 'flex-1 overflow-y-auto px-5 py-4 space-y-4 pb-24 scroll-container' },
+
+                    // Business Health Cards
+                    React.createElement('div', { className: 'grid grid-cols-2 gap-2.5' },
+                        React.createElement('div', { className: 'metric-card' },
+                            React.createElement('div', { className: 'text-xs text-gray-500 font-medium' }, 'Revenue'),
+                            React.createElement('div', { className: 'text-xl font-bold text-gray-900 mt-0.5' },
+                                `₹${revenueToday.toLocaleString()}`
+                            )
+                        ),
+                        React.createElement('div', { className: 'metric-card' },
+                            React.createElement('div', { className: 'text-xs text-gray-500 font-medium' },
+                                'Transactions'
+                            ),
+                            React.createElement('div', { className: 'text-xl font-bold text-gray-900 mt-0.5' },
+                                totalTx
+                            )
+                        ),
+                        React.createElement('div', { className: 'metric-card' },
+                            React.createElement('div', { className: 'text-xs text-gray-500 font-medium' },
+                                'Success Rate'
+                            ),
+                            React.createElement('div', { className: 'text-xl font-bold text-gray-900 mt-0.5' },
+                                `${successRate.toFixed(1)}%`
+                            )
+                        ),
+                        React.createElement('div', { className: 'metric-card' },
+                            React.createElement('div', { className: 'text-xs text-gray-500 font-medium' },
+                                'Failed'
+                            ),
+                            React.createElement('div', { className: 'text-xl font-bold text-red-500 mt-0.5' },
+                                failedToday?.length || 0
+                            )
+                        )
+                    ),
+
+                    // AI Alert
+                    revenueAtRisk > 0 && React.createElement('div', {
+                        className: 'bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 slide-up'
+                    },
+                        React.createElement('div', { className: 'flex items-start gap-3' },
+                            React.createElement('div', { className: 'text-2xl pulse-alert' }, '⚠️'),
+                            React.createElement('div', { className: 'flex-1' },
+                                React.createElement('h3', { className: 'font-bold text-gray-900' },
+                                    `₹${revenueAtRisk.toLocaleString()} revenue potentially at risk`
+                                ),
+                                React.createElement('p', { className: 'text-sm text-gray-600 mt-0.5' },
+                                    `${failedToday?.length || 0} failed payment attempts detected.`
+                                ),
+                                React.createElement('button', {
+                                    onClick: () => setCurrentScreen('explain'),
+                                    className: 'mt-2.5 bg-[#0066ff] text-white px-4 py-1.5 rounded-full text-sm font-medium hover:bg-[#0052cc] transition'
+                                }, 'Investigate →')
+                            )
+                        )
+                    ),
+
+                    // AI Recommendation
+                    highIntent.length > 0 && React.createElement('div', {
+                        className: 'bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4 slide-up'
+                    },
+                        React.createElement('div', { className: 'flex items-start gap-3' },
+                            React.createElement('div', { className: 'text-2xl' }, '🤖'),
+                            React.createElement('div', { className: 'flex-1' },
+                                React.createElement('h3', { className: 'font-bold text-gray-900' },
+                                    'AI Recommendation'
+                                ),
+                                React.createElement('p', { className: 'text-sm text-gray-600 mt-0.5' },
+                                    `${highIntent.length} customers have a high probability of completing their payment if reminded.`
+                                ),
+                                React.createElement('button', {
+                                    onClick: () => {
+                                        sendChatMessage('create campaign');
+                                    },
+                                    className: 'mt-2.5 bg-[#22c55e] text-white px-5 py-1.5 rounded-full text-sm font-medium hover:bg-[#16a34a] transition shadow-md'
+                                }, '💰 Recover Revenue →')
+                            )
+                        )
+                    ),
+
+                    // Today's AI Impact
+                    recoveryResult && React.createElement('div', {
+                        className: 'bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-2xl p-4 slide-up'
+                    },
+                        React.createElement('div', { className: 'flex items-start gap-3' },
+                            React.createElement('div', { className: 'text-2xl' }, '✅'),
+                            React.createElement('div', { className: 'flex-1' },
+                                React.createElement('h3', { className: 'font-bold text-gray-900' },
+                                    "Today's AI Impact"
+                                ),
+                                React.createElement('div', { className: 'grid grid-cols-2 gap-2 mt-2' },
+                                    React.createElement('div', null,
+                                        React.createElement('div', { className: 'text-xs text-gray-500' },
+                                            'Recovered Revenue'
+                                        ),
+                                        React.createElement('div', { className: 'text-lg font-bold text-emerald-600' },
+                                            `₹${recoveryResult.recoveredRevenue.toLocaleString()}`
+                                        )
+                                    ),
+                                    React.createElement('div', null,
+                                        React.createElement('div', { className: 'text-xs text-gray-500' },
+                                            'Customers Recovered'
+                                        ),
+                                        React.createElement('div', { className: 'text-lg font-bold text-emerald-600' },
+                                            recoveryResult.customersRecovered
+                                        )
+                                    ),
+                                    React.createElement('div', { className: 'col-span-2' },
+                                        React.createElement('div', { className: 'text-xs text-gray-500' },
+                                            'Actions Executed'
+                                        ),
+                                        React.createElement('div', { className: 'text-sm font-medium text-gray-700' },
+                                            '1 campaign'
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    ),
+
+                    // Quick actions
+                    React.createElement('div', { className: 'grid grid-cols-4 gap-2 mt-1' },
+                        ['📊 Insights', '💡 Explain', '💰 Recover', '📨 Campaign'].map((label, i) =>
+                            React.createElement('button', {
+                                key: i,
+                                onClick: () => {
+                                    if (i === 0) setCurrentScreen('insights');
+                                    else if (i === 1) setCurrentScreen('explain');
+                                    else if (i === 2) executeRecovery();
+                                    else if (i === 3) {
+                                        sendChatMessage('create campaign');
+                                    }
+                                },
+                                className: 'bg-white rounded-xl py-3 text-center shadow-sm border border-gray-100 hover:shadow-md transition text-sm font-medium text-gray-700'
+                            }, label)
+                        )
+                    ),
+
+                    // Demo mode indicator
+                    demoMode && React.createElement('div', { className: 'text-center text-xs text-gray-400 py-2' },
+                        '🔬 Hackathon Demo Mode · Paytm RecoverAI Prototype'
+                    ),
+                )
+            );
+        };
+
+        // --- Revenue Risk Screen ---
+        const RevenueRiskScreen = () => {
+            const { revenueAtRisk, potentialRecovery, failureBreakdown, setCurrentScreen, highIntent, sendChatMessage } =
+            useApp();
+
+            const breakdownItems = Object.entries(failureBreakdown);
+            const colors = ['#ef4444', '#f59e0b', '#8b5cf6', '#3b82f6', '#6b7280'];
+
+            return React.createElement('div', { className: 'flex flex-col h-full bg-gray-50' },
+                React.createElement('div', { className: 'bg-white px-5 pt-5 pb-3 border-b border-gray-100 safe-top' },
+                    React.createElement('div', { className: 'flex items-center gap-3' },
+                        React.createElement('button', {
+                            onClick: () => setCurrentScreen('home'),
+                            className: 'text-2xl'
+                        }, '‹'),
+                        React.createElement('h1', { className: "text-lg font-bold text-gray-900" }, 'Revenue at Risk')
+                    )
+                ),
+                React.createElement('div', { className: 'flex-1 overflow-y-auto px-5 py-4 pb-24 scroll-container' },
+                    React.createElement('div', { className: 'text-center mb-6 slide-up' },
+                        React.createElement('div', { className: 'text-3xl font-black text-red-500' },
+                            `₹${revenueAtRisk.toLocaleString()}`
+                        ),
+                        React.createElement('div', { className: 'text-sm text-gray-500 mt-1' },
+                            'Potentially recoverable: ',
+                            React.createElement('span', { className: 'font-semibold text-emerald-600' },
+                                `₹${potentialRecovery.toLocaleString()}`
+                            )
+                        )
+                    ),
+
+                    React.createElement('div', { className: 'space-y-2.5' },
+                        breakdownItems.length === 0 ?
+                        React.createElement('div', { className: 'text-center text-gray-500 py-8' },
+                            'No failed transactions today. 🎉'
+                        ) :
+                        breakdownItems.map(([reason, amount], i) => {
+                            const pct = revenueAtRisk > 0 ? (amount / revenueAtRisk) * 100 : 0;
+                            const label = {
+                                'UPI_TIMEOUT': 'UPI Timeout',
+                                'INSUFFICIENT_BALANCE': 'Insufficient Balance',
+                                'CUSTOMER_CANCELLED': 'Customer Cancelled',
+                                'NETWORK_FAILURE': 'Network Failure',
+                                'BANK_DECLINED': 'Bank Declined',
+                                'UNKNOWN': 'Unknown'
+                            } [reason] || reason;
+                            return React.createElement('div', { key: reason, className: 'slide-up' },
+                                React.createElement('div', { className: 'flex justify-between text-sm mb-1' },
+                                    React.createElement('span', { className: 'text-gray-700 font-medium' }, label),
+                                    React.createElement('span', { className: 'text-gray-900 font-semibold' },
+                                        `₹${amount.toLocaleString()}`
+                                    )
+                                ),
+                                React.createElement('div', { className: 'progress-bar' },
+                                    React.createElement('div', {
+                                        className: 'progress-bar-fill',
+                                        style: { width: `${pct}%`, background: colors[i % colors.length] }
+                                    })
+                                )
+                            );
+                        })
+                    ),
+
+                    highIntent.length > 0 && React.createElement('div', { className: 'mt-6' },
+                        React.createElement('button', {
+                            onClick: () => {
+                                sendChatMessage('create campaign');
+                            },
+                            className: 'w-full bg-[#0066ff] text-white py-3.5 rounded-2xl font-bold text-base shadow-lg hover:bg-[#0052cc] transition'
+                        },
+                            `💰 Recover ${highIntent.length} Customers`
+                        )
+                    ),
+
+                    React.createElement('button', {
+                        onClick: () => setCurrentScreen('explain'),
+                        className: 'w-full mt-3 border border-gray-300 text-gray-700 py-2.5 rounded-xl font-medium text-sm hover:bg-gray-50 transition'
+                    }, '💡 Why did this happen?')
+                )
+            );
+        };
+
+        // --- Explain Screen ---
+        const ExplainScreen = () => {
+            const { setCurrentScreen, failedToday, highIntent, failureBreakdown, sendChatMessage, language } = useApp();
+
+            const patterns = useMemo(() => {
+                const hourly = {};
+                failedToday.forEach(t => {
+                    const h = new Date(t.timestamp).getHours();
+                    hourly[h] = (hourly[h] || 0) + 1;
+                });
+                let peak = 0,
+                    peakCount = 0;
+                Object.entries(hourly).forEach(([h, c]) => {
+                    if (c > peakCount) { peakCount = c;
+                        peak = parseInt(h); }
+                });
+                return { hourly, peakHour: peak, peakCount };
+            }, [failedToday]);
+
+            const topReasons = Object.entries(failureBreakdown)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([r]) => r);
+
+            const reasonLabels = {
+                'UPI_TIMEOUT': { english: 'UPI timeout', hindi: 'UPI टाइमआउट', hinglish: 'UPI timeout' },
+                'INSUFFICIENT_BALANCE': { english: 'Insufficient balance', hindi: 'अपर्याप्त बैलेंस',
+                hinglish: 'Insufficient balance' },
+                'CUSTOMER_CANCELLED': { english: 'Customer cancelled', hindi: 'ग्राहक ने रद्द किया',
+                hinglish: 'Customer cancelled' },
+                'NETWORK_FAILURE': { english: 'Network failure', hindi: 'नेटवर्क विफलता', hinglish: 'Network failure' },
+                'BANK_DECLINED': { english: 'Bank declined', hindi: 'बैंक ने अस्वीकार किया', hinglish: 'Bank declined' },
+                'UNKNOWN': { english: 'Unknown', hindi: 'अज्ञात', hinglish: 'Unknown' },
+            };
+
+            return React.createElement('div', { className: 'flex flex-col h-full bg-gray-50' },
+                React.createElement('div', { className: 'bg-white px-5 pt-5 pb-3 border-b border-gray-100 safe-top' },
+                    React.createElement('div', { className: 'flex items-center gap-3' },
+                        React.createElement('button', {
+                            onClick: () => setCurrentScreen('home'),
+                            className: 'text-2xl'
+                        }, '‹'),
+                        React.createElement('h1', { className: "text-lg font-bold text-gray-900" }, 'AI Explanation')
+                    )
+                ),
+                React.createElement('div', { className: 'flex-1 overflow-y-auto px-5 py-4 pb-24 scroll-container slide-up' },
+                    React.createElement('div', { className: 'bg-white rounded-2xl p-5 shadow-sm border border-gray-100' },
+                        React.createElement('div', { className: 'flex items-center gap-2 text-amber-600 mb-3' },
+                            React.createElement('span', { className: 'text-xl' }, '🔍'),
+                            React.createElement('span', { className: 'font-semibold' },
+                                `Your failed transactions increased by ${failedToday.length > 0 ? '6.4' : '0'}% today.`
+                            )
+                        ),
+                        React.createElement('div', { className: 'space-y-3 text-sm text-gray-700' },
+                            React.createElement('p', null,
+                                '• ', React.createElement('strong', null, `${failedToday.length}`),
+                                ' payments failed today.'
+                            ),
+                            React.createElement('p', null,
+                                '• Most failures occurred between ',
+                                React.createElement('strong', null, `${patterns.peakHour}:00`),
+                                ' and ', React.createElement('strong', null, `${patterns.peakHour + 1}:00`),
+                                ` (${patterns.peakCount} failures).`
+                            ),
+                            React.createElement('p', null,
+                                '• ', React.createElement('strong', null,
+                                    topReasons.length > 0 ? `${topReasons.length} reasons` : 'No'
+                                ),
+                                ' detected: ',
+                                topReasons.map((r, i) =>
+                                    React.createElement('span', { key: r, className: 'inline-block bg-gray-100 px-2 py-0.5 rounded-full text-xs mr-1.5' },
+                                        reasonLabels[r]?.[language] || r
+                                    )
+                                )
+                            ),
+                            React.createElement('p', null,
+                                '• ', React.createElement('strong', null, highIntent.length),
+                                ' customers did not retry, of which ',
+                                React.createElement('strong', null, Math.floor(highIntent.length * 0.6)),
+                                ' have previously completed successful purchases.'
+                            )
+                        )
+                    ),
+
+                    React.createElement('div', { className: 'mt-5 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4' },
+                        React.createElement('h3', { className: "font-bold text-gray-900 flex items-center gap-2" },
+                            React.createElement('span', null, '🤖'),
+                            'AI Recommendation'
+                        ),
+                        React.createElement('p', { className: 'text-sm text-gray-600 mt-1' },
+                            `Send a payment retry reminder to ${highIntent.length} high-intent customers.`
+                        ),
+                        React.createElement('button', {
+                            onClick: () => {
+                                sendChatMessage('create campaign');
+                                setCurrentScreen('campaign');
+                            },
+                            className: 'mt-3 bg-[#0066ff] text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-[#0052cc] transition'
+                        }, '📋 Review Customers →')
+                    ),
+
+                    React.createElement('button', {
+                        onClick: () => setCurrentScreen('recovery'),
+                        className: 'w-full mt-4 bg-[#22c55e] text-white py-3 rounded-xl font-bold text-base shadow-md hover:bg-[#16a34a] transition'
+                    }, `💰 Recover Revenue (${highIntent.length} customers)`)
+                )
+            );
+        };
+
+        // --- Recovery Customers Screen ---
+        const RecoveryCustomersScreen = () => {
+            const { highIntent, selectedCustomers, setSelectedCustomers, setCurrentScreen, sendChatMessage } = useApp();
+
+            const toggleSelect = (id) => {
+                setSelectedCustomers(prev =>
+                    prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
+                );
+            };
+
+            const selectAll = () => {
+                if (selectedCustomers.length === highIntent.length) {
+                    setSelectedCustomers([]);
+                } else {
+                    setSelectedCustomers(highIntent.map(c => c.customerId));
+                }
+            };
+
+            const selectedCount = selectedCustomers.length;
+
+            return React.createElement('div', { className: 'flex flex-col h-full bg-gray-50' },
+                React.createElement('div', { className: 'bg-white px-5 pt-5 pb-3 border-b border-gray-100 safe-top' },
+                    React.createElement('div', { className: 'flex items-center gap-3' },
+                        React.createElement('button', {
+                            onClick: () => setCurrentScreen('home'),
+                            className: 'text-2xl'
+                        }, '‹'),
+                        React.createElement('h1', { className: "text-lg font-bold text-gray-900" }, 'Recovery Customers')
+                    )
+                ),
+                React.createElement('div', { className: 'flex-1 overflow-y-auto px-5 py-4 pb-24 scroll-container' },
+                    React.createElement('div', { className: 'flex justify-between items-center mb-3' },
+                        React.createElement('span', { className: 'text-sm text-gray-500' },
+                            `${highIntent.length} customers · ${selectedCount} selected`
+                        ),
+                        React.createElement('button', {
+                            onClick: selectAll,
+                            className: 'text-sm text-[#0066ff] font-medium hover:underline'
+                        },
+                            selectedCount === highIntent.length ? 'Deselect All' : 'Select All'
+                        )
+                    ),
+
+                    React.createElement('div', { className: 'space-y-2.5' },
+                        highIntent.map((customer, idx) => {
+                            const isSelected = selectedCustomers.includes(customer.customerId);
+                            return React.createElement('div', {
+                                key: customer.customerId,
+                                className: `customer-card bg-white rounded-xl p-4 border-2 ${isSelected ? 'selected' : 'border-transparent'} shadow-sm slide-up`,
+                                style: { animationDelay: `${idx * 50}ms` },
+                                onClick: () => toggleSelect(customer.customerId)
+                            },
+                                React.createElement('div', { className: 'flex items-start gap-3' },
+                                    React.createElement('input', {
+                                        type: 'checkbox',
+                                        checked: isSelected,
+                                        onChange: () => toggleSelect(customer.customerId),
+                                        className: 'custom-checkbox mt-1',
+                                        onClick: (e) => e.stopPropagation()
+                                    }),
+                                    React.createElement('div', { className: 'flex-1' },
+                                        React.createElement('div', { className: 'flex justify-between items-start' },
+                                            React.createElement('h4', { className: "font-semibold text-gray-900" },
+                                                customer.name
+                                            ),
+                                            React.createElement('div', { className: 'text-right' },
+                                                React.createElement('div', { className: 'text-sm font-bold text-red-500' },
+                                                    `₹${customer.failedAmount.toFixed(0)}`
+                                                ),
+                                                React.createElement('div', { className: 'text-xs text-gray-400' },
+                                                    'failed'
+                                                )
+                                            )
+                                        ),
+                                        React.createElement('div', { className: 'flex items-center gap-3 mt-1.5 text-xs text-gray-500' },
+                                            React.createElement('span', null,
+                                                `🔄 ${customer.previousPurchases || 0} purchases`
+                                            ),
+                                            React.createElement('span', null,
+                                                `📅 ${customer.lastPurchaseDays || 0}d ago`
+                                            ),
+                                            React.createElement('span', { className: 'font-medium text-emerald-600' },
+                                                `${customer.recoveryProbability}% probability`
+                                            )
+                                        ),
+                                        React.createElement('div', { className: 'mt-2' },
+                                            React.createElement('div', { className: 'progress-bar' },
+                                                React.createElement('div', {
+                                                    className: 'progress-bar-fill',
+                                                    style: {
+                                                        width: `${customer.recoveryProbability}%`,
+                                                        background: customer.recoveryProbability > 70 ? '#22c55e' :
+                                                            customer.recoveryProbability > 40 ? '#f59e0b' : '#ef4444'
+                                                    }
+                                                })
+                                            )
+                                        )
+                                    )
+                                )
+                            );
+                        })
+                    ),
+
+                    selectedCount > 0 && React.createElement('div', { className: 'mt-4' },
+                        React.createElement('button', {
+                            onClick: () => {
+                                sendChatMessage('create campaign');
+                                setCurrentScreen('campaign');
+                            },
+                            className: 'w-full bg-[#0066ff] text-white py-3.5 rounded-2xl font-bold text-base shadow-lg hover:bg-[#0052cc] transition'
+                        },
+                            `📨 Create Campaign (${selectedCount} customers)`
+                        )
+                    )
+                )
+            );
+        };
+
+        // --- Campaign Screen ---
+        const CampaignScreen = () => {
+            const {
+                campaignGenerated,
+                setCurrentScreen,
+                language,
+                setLanguage,
+                executeRecovery,
+                isAiThinking,
+                recoveryResult,
+            } = useApp();
+
+            const [regenerating, setRegenerating] = useState(false);
+
+            const langOptions = [
+                { key: 'english', label: 'English' },
+                { key: 'hindi', label: 'हिंदी' },
+                { key: 'hinglish', label: 'Hinglish' },
+            ];
+
+            const messages = campaignGenerated?.messages || [];
+            const firstMessage = messages[0] || { title: 'Payment Retry Reminder', body: 'Hi customer, please retry your payment.',
+                cta: 'Retry Payment' };
+
+            if (!campaignGenerated) {
+                return React.createElement('div', { className: 'flex flex-col h-full bg-gray-50 items-center justify-center' },
+                    React.createElement('p', { className: 'text-gray-500' }, 'No campaign generated yet.'),
+                    React.createElement('button', {
+                        onClick: () => setCurrentScreen('home'),
+                        className: 'mt-4 text-[#0066ff]'
+                    }, 'Go back')
+                );
+            }
+
+            return React.createElement('div', { className: 'flex flex-col h-full bg-gray-50' },
+                React.createElement('div', { className: 'bg-white px-5 pt-5 pb-3 border-b border-gray-100 safe-top' },
+                    React.createElement('div', { className: 'flex items-center gap-3' },
+                        React.createElement('button', {
+                            onClick: () => setCurrentScreen('home'),
+                            className: 'text-2xl'
+                        }, '‹'),
+                        React.createElement('h1', { className: "text-lg font-bold text-gray-900" }, 'AI Campaign Generator')
+                    )
+                ),
+                React.createElement('div', { className: 'flex-1 overflow-y-auto px-5 py-4 pb-24 scroll-container' },
+                    // Language switcher
+                    React.createElement('div', { className: 'flex gap-1.5 mb-4' },
+                        langOptions.map(lang =>
+                            React.createElement('button', {
+                                key: lang.key,
+                                onClick: () => setLanguage(lang.key),
+                                className: `lang-pill ${language === lang.key ? 'active' : 'inactive'}`
+                            }, lang.label)
+                        )
+                    ),
+
+                    // Campaign preview
+                    React.createElement('div', { className: 'bg-white rounded-2xl p-5 shadow-sm border border-gray-100 slide-up' },
+                        React.createElement('div', { className: 'flex items-center gap-2 text-sm text-gray-500 mb-2' },
+                            React.createElement('span', null, '📨'),
+                            React.createElement('span', null, firstMessage.title || 'Payment Reminder')
+                        ),
+                        React.createElement('div', { className: 'text-gray-700 text-sm leading-relaxed' },
+                            firstMessage.body || 'No message generated.'
+                        ),
+                        React.createElement('div', { className: 'mt-3 flex gap-2' },
+                            React.createElement('span', { className: 'bg-blue-50 text-blue-700 text-xs px-3 py-1 rounded-full font-medium' },
+                                firstMessage.cta || 'Retry Payment'
+                            ),
+                            React.createElement('span', { className: 'bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full' },
+                                `📱 Paytm Notification`
+                            )
+                        )
+                    ),
+
+                    // Campaign stats
+                    React.createElement('div', { className: 'grid grid-cols-2 gap-3 mt-4' },
+                        React.createElement('div', { className: 'bg-white rounded-xl p-3 text-center shadow-sm border border-gray-100' },
+                            React.createElement('div', { className: 'text-2xl font-bold text-gray-900' },
+                                campaignGenerated.customers?.length || 0
+                            ),
+                            React.createElement('div', { className: 'text-xs text-gray-500' }, 'Customers')
+                        ),
+                        React.createElement('div', { className: 'bg-white rounded-xl p-3 text-center shadow-sm border border-gray-100' },
+                            React.createElement('div', { className: 'text-2xl font-bold text-emerald-600' },
+                                `₹${(campaignGenerated.potentialRecovery || 0).toLocaleString()}`
+                            ),
+                            React.createElement('div', { className: 'text-xs text-gray-500' }, 'Potential Recovery')
+                        )
+                    ),
+
+                    // Actions
+                    React.createElement('div', { className: 'mt-4 space-y-3' },
+                        React.createElement('button', {
+                            onClick: () => {
+                                setRegenerating(true);
+                                setTimeout(() => setRegenerating(false), 1200);
+                            },
+                            disabled: regenerating,
+                            className: 'w-full border border-gray-300 text-gray-700 py-2.5 rounded-xl font-medium text-sm hover:bg-gray-50 transition'
+                        },
+                            regenerating ? '🔄 Regenerating...' : '🔄 Regenerate Message'
+                        ),
+                        React.createElement('button', {
+                            onClick: () => {
+                                if (recoveryResult) {
+                                    setCurrentScreen('success');
+                                    return;
+                                }
+                                executeRecovery();
+                            },
+                            disabled: isAiThinking,
+                            className: `w-full py-3.5 rounded-2xl font-bold text-base shadow-lg transition ${isAiThinking ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#22c55e] text-white hover:bg-[#16a34a]'}`
+                        },
+                            isAiThinking ? '⏳ Processing...' : `💰 Recover ₹${(campaignGenerated.potentialRecovery || 0).toLocaleString()}`
+                        )
+                    ),
+
+                    React.createElement('p', { className: 'text-xs text-gray-400 text-center mt-4' },
+                        'AI will track the outcome of this campaign.'
+                    )
+                )
+            );
+        };
+
+        // --- Success Screen ---
+        const SuccessScreen = () => {
+            const { recoveryResult, setCurrentScreen, setRecoveryResult, setRecoveryExecuted, executeRecovery } = useApp();
+
+            useEffect(() => {
+                // Auto-return to home after 8 seconds
+                const timer = setTimeout(() => {
+                    setRecoveryExecuted(false);
+                    setRecoveryResult(null);
+                    setCurrentScreen('home');
+                }, 8000);
+                return () => clearTimeout(timer);
+            }, []);
+
+            if (!recoveryResult) {
+                return React.createElement('div', { className: 'flex flex-col h-full bg-gray-50 items-center justify-center p-8' },
+                    React.createElement('p', { className: 'text-gray-500' }, 'No recovery action in progress.'),
+                    React.createElement('button', {
+                        onClick: () => {
+                            executeRecovery();
+                        },
+                        className: 'mt-4 bg-[#0066ff] text-white px-6 py-2 rounded-xl font-medium'
+                    }, 'Start Recovery')
+                );
+            }
+
+            return React.createElement('div', { className: 'flex flex-col h-full bg-gradient-to-b from-emerald-50 to-white items-center justify-center p-8 text-center success-pop' },
+                React.createElement('div', { className: 'text-7xl mb-4' }, '✅'),
+                React.createElement('h1', { className: "text-2xl font-bold text-gray-900" }, 'Recovery Action Initiated'),
+                React.createElement('div', { className: "text-4xl font-black text-emerald-600 mt-2" },
+                    `₹${recoveryResult.recoveredRevenue.toLocaleString()}`
+                ),
+                React.createElement('p', { className: "text-gray-600 mt-1" },
+                    `${recoveryResult.customersRecovered} customers targeted`
+                ),
+                React.createElement('div', { className: "mt-6 bg-white rounded-2xl p-5 shadow-lg border border-emerald-100 w-full max-w-xs" },
+                    React.createElement('div', { className: "flex justify-between text-sm" },
+                        React.createElement('span', { className: "text-gray-500" }, 'Potential recovery'),
+                        React.createElement('span', { className: "font-semibold" },
+                            `₹${recoveryResult.potentialRecovery.toLocaleString()}`
+                        )
+                    ),
+                    React.createElement('div', { className: "flex justify-between text-sm mt-2" },
+                        React.createElement('span', { className: "text-gray-500" }, 'Recovered'),
+                        React.createElement('span', { className: "font-semibold text-emerald-600" },
+                            `₹${recoveryResult.recoveredRevenue.toLocaleString()}`
+                        )
+                    ),
+                    React.createElement('div', { className: "mt-3 progress-bar" },
+                        React.createElement('div', { className: "progress-bar-fill", style: {
+                                width: `${Math.min(100, (recoveryResult.recoveredRevenue / recoveryResult.potentialRecovery) * 100)}%`,
+                                background: '#22c55e'
+                            } })
+                    )
+                ),
+                React.createElement('p', { className: "text-xs text-gray-400 mt-4" },
+                    'AI will track the outcome. Dashboard will update shortly.'
+                ),
+                React.createElement('button', {
+                    onClick: () => {
+                        setRecoveryExecuted(false);
+                        setRecoveryResult(null);
+                        setCurrentScreen('home');
+                    },
+                    className: "mt-6 bg-[#0066ff] text-white px-6 py-2.5 rounded-xl font-medium hover:bg-[#0052cc] transition"
+                }, '📊 Track Recovery →')
+            );
+        };
+
+        // --- Insights Screen ---
+        const InsightsScreen = () => {
+            const { insights, setCurrentScreen, sendChatMessage, highIntent } = useApp();
+
+            const cards = [
+                { label: 'Revenue Trend', value: `₹${insights?.revenue?.toLocaleString() || 0}`,
+                change: `${insights?.revenueChange?.toFixed(1) || 0}%`, icon: '📈', color: 'blue' },
+                { label: 'Payment Failures', value: insights?.failedCount || 0,
+                change: `${insights?.failureChange?.toFixed(1) || 0}%`, icon: '⚠️', color: 'red' },
+                { label: 'Recovery Rate', value: `${insights?.recoveryRate?.toFixed(0) || 0}%`, change: '↑',
+                icon: '🔄', color: 'emerald' },
+                { label: 'High-Intent Customers', value: highIntent?.length || 0, change: '↑', icon: '👤',
+                color: 'purple' },
+            ];
+
+            const colorClasses = {
+                blue: 'bg-blue-50 border-blue-200',
+                red: 'bg-red-50 border-red-200',
+                emerald: 'bg-emerald-50 border-emerald-200',
+                purple: 'bg-purple-50 border-purple-200',
+            };
+
+            return React.createElement('div', { className: 'flex flex-col h-full bg-gray-50' },
+                React.createElement('div', { className: 'bg-white px-5 pt-5 pb-3 border-b border-gray-100 safe-top' },
+                    React.createElement('div', { className: 'flex items-center gap-3' },
+                        React.createElement('button', {
+                            onClick: () => setCurrentScreen('home'),
+                            className: 'text-2xl'
+                        }, '‹'),
+                        React.createElement('h1', { className: "text-lg font-bold text-gray-900" }, 'AI Insights')
+                    )
+                ),
+                React.createElement('div', { className: 'flex-1 overflow-y-auto px-5 py-4 pb-24 scroll-container' },
+                    React.createElement('div', { className: 'grid grid-cols-2 gap-3' },
+                        cards.map((card, i) =>
+                            React.createElement('div', {
+                                key: i,
+                                className: `metric-card ${colorClasses[card.color] || 'bg-white'} border slide-up`,
+                                style: { animationDelay: `${i * 80}ms` }
+                            },
+                                React.createElement('div', { className: 'flex justify-between items-start' },
+                                    React.createElement('span', { className: "text-lg" }, card.icon),
+                                    React.createElement('span', { className: `text-xs font-medium ${card.change.startsWith('-') ? 'text-red-500' : 'text-emerald-600'}` },
+                                        card.change
+                                    )
+                                ),
+                                React.createElement('div', { className: "text-xl font-bold text-gray-900 mt-1" },
+                                    card.value
+                                ),
+                                React.createElement('div', { className: "text-xs text-gray-500" }, card.label)
+                            )
+                        )
+                    ),
+
+                    // AI Assistant quick chat
+                    React.createElement('div', { className: "mt-5 bg-white rounded-2xl p-4 shadow-sm border border-gray-100" },
+                        React.createElement('h3', { className: "font-semibold text-gray-900 flex items-center gap-2" },
+                            React.createElement('span', null, '🤖'),
+                            'Ask RecoverAI'
+                        ),
+                        React.createElement('div', { className: "flex flex-wrap gap-2 mt-3" },
+                            ['Aaj business kaisa raha?', 'Kitna paisa recover ho sakta hai?',
+                                'Failed payment kyun hua?', 'Recovery campaign bana do.'
+                            ].map((q, i) =>
+                                React.createElement('button', {
+                                    key: i,
+                                    onClick: () => sendChatMessage(q),
+                                    className: "bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs px-3 py-1.5 rounded-full transition whitespace-nowrap"
+                                }, q)
+                            )
+                        )
+                    ),
+
+                    // Growth Radar (secondary)
+                    React.createElement('div', { className: "mt-4 bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-2xl p-4" },
+                        React.createElement('h3', { className: "font-bold text-gray-900 flex items-center gap-2" },
+                            React.createElement('span', null, '🚀'),
+                            'AI Growth Radar'
+                        ),
+                        React.createElement('div', { className: "grid grid-cols-3 gap-2 mt-3" },
+                            React.createElement('div', { className: "text-center" },
+                                React.createElement('div', { className: "text-lg font-bold text-gray-900" },
+                                    Math.floor(Math.random() * 30 + 30)
+                                ),
+                                React.createElement('div', { className: "text-xs text-gray-500" }, 'Inactive')
+                            ),
+                            React.createElement('div', { className: "text-center" },
+                                React.createElement('div', { className: "text-lg font-bold text-gray-900" },
+                                    Math.floor(Math.random() * 15 + 10)
+                                ),
+                                React.createElement('div', { className: "text-xs text-gray-500" }, 'Repeat')
+                            ),
+                            React.createElement('div', { className: "text-center" },
+                                React.createElement('div', { className: "text-lg font-bold text-gray-900" },
+                                    Math.floor(Math.random() * 8 + 3)
+                                ),
+                                React.createElement('div', { className: "text-xs text-gray-500" }, 'High-Value')
+                            )
+                        ),
+                        React.createElement('button', { className: "mt-3 w-full bg-purple-600 text-white py-2 rounded-xl text-sm font-medium hover:bg-purple-700 transition" },
+                            'Create Loyalty Offer →'
+                        )
+                    )
+                )
+            );
+        };
+
+        // --- AI Assistant (Chat) Screen ---
+        const AIScreen = () => {
+            const { chatHistory, sendChatMessage, isAiThinking, setCurrentScreen } = useApp();
+            const [input, setInput] = useState('');
+            const scrollRef = useRef(null);
+
+            useEffect(() => {
+                if (scrollRef.current) {
+                    scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+                }
+            }, [chatHistory]);
+
+            const handleSend = () => {
+                if (!input.trim() || isAiThinking) return;
+                const msg = input.trim();
+                setInput('');
+                sendChatMessage(msg);
+            };
+
+            const quickQuestions = [
+                'Aaj kitna paisa recover ho sakta hai?',
+                'Why are payments failing?',
+                'Recover them.',
+                'Aaj sales kaisi rahi?',
+                'Campaign bana do.',
+            ];
+
+            return React.createElement('div', { className: 'flex flex-col h-full bg-gray-50' },
+                React.createElement('div', { className: 'bg-white px-5 pt-5 pb-3 border-b border-gray-100 safe-top' },
+                    React.createElement('div', { className: 'flex items-center gap-3' },
+                        React.createElement('button', {
+                            onClick: () => setCurrentScreen('home'),
+                            className: 'text-2xl'
+                        }, '‹'),
+                        React.createElement('h1', { className: "text-lg font-bold text-gray-900 flex items-center gap-2" },
+                            React.createElement('span', null, '🤖'),
+                            'RecoverAI Assistant'
+                        )
+                    )
+                ),
+
+                // Chat messages
+                React.createElement('div', { ref: scrollRef, className: "flex-1 overflow-y-auto px-4 py-4 space-y-3 hide-scrollbar" },
+                    chatHistory.length === 0 ?
+                    React.createElement('div', { className: "flex flex-col items-center justify-center h-full text-center text-gray-400" },
+                        React.createElement('div', { className: "text-5xl mb-3" }, '🤖'),
+                        React.createElement('p', { className: "text-sm font-medium" }, 'Ask RecoverAI anything'),
+                        React.createElement('p', { className: "text-xs mt-1" },
+                            'Try: "Aaj business kaisa raha?" or "Recover revenue"'
+                        ),
+                        React.createElement('div', { className: "flex flex-wrap gap-2 mt-4 justify-center" },
+                            quickQuestions.map((q, i) =>
+                                React.createElement('button', {
+                                    key: i,
+                                    onClick: () => {
+                                        if (!isAiThinking) sendChatMessage(q);
+                                    },
+                                    className: "bg-white border border-gray-200 text-gray-600 text-xs px-3 py-1.5 rounded-full hover:bg-gray-50 transition"
+                                }, q)
+                            )
+                        )
+                    ) :
+                    chatHistory.map((msg, i) =>
+                        React.createElement('div', {
+                            key: i,
+                            className: `flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} slide-up`,
+                            style: { animationDelay: `${i * 60}ms` }
+                        },
+                            React.createElement('div', {
+                                className: `max-w-[85%] rounded-2xl px-4 py-2.5 ${msg.role === 'user' ?
+                                    'bg-[#0066ff] text-white' :
+                                    'bg-white border border-gray-200 text-gray-800'
+                                }`
+                            },
+                                React.createElement('p', { className: "text-sm leading-relaxed" }, msg.content),
+                                msg.data && msg.data.highIntentCustomers > 0 &&
+                                React.createElement('div', { className: "mt-2 flex gap-2 flex-wrap" },
+                                    React.createElement('button', {
+                                        onClick: () => setCurrentScreen('recovery'),
+                                        className: `text-xs px-3 py-1 rounded-full font-medium ${msg.role === 'user' ?
+                                            'bg-white/20 text-white hover:bg-white/30' :
+                                            'bg-[#0066ff] text-white hover:bg-[#0052cc]'
+                                        } transition`
+                                    }, '👤 View Customers'),
+                                    React.createElement('button', {
+                                        onClick: () => {
+                                            sendChatMessage('create campaign');
+                                        },
+                                        className: `text-xs px-3 py-1 rounded-full font-medium ${msg.role === 'user' ?
+                                            'bg-white/20 text-white hover:bg-white/30' :
+                                            'bg-[#22c55e] text-white hover:bg-[#16a34a]'
+                                        } transition`
+                                    }, '💰 Recover Revenue')
+                                )
+                            )
+                        )
+                    ),
+                    isAiThinking &&
+                    React.createElement('div', { className: "flex justify-start" },
+                        React.createElement('div', { className: "bg-white border border-gray-200 rounded-2xl px-4 py-3" },
+                            React.createElement('div', { className: "typing-dots flex gap-1.5" },
+                                React.createElement('span', null),
+                                React.createElement('span', null),
+                                React.createElement('span', null)
+                            )
+                        )
+                    )
+                ),
+
+                // Input
+                React.createElement('div', { className: "bg-white border-t border-gray-100 px-4 py-3 safe-bottom" },
+                    React.createElement('div', { className: "flex gap-2" },
+                        React.createElement('input', {
+                            type: "text",
+                            value: input,
+                            onChange: (e) => setInput(e.target.value),
+                            onKeyDown: (e) => e.key === 'Enter' && handleSend(),
+                            placeholder: "Ask in English, Hindi, or Hinglish...",
+                            className: "flex-1 bg-gray-100 rounded-full px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0066ff] focus:bg-white transition",
+                            disabled: isAiThinking
+                        }),
+                        React.createElement('button', {
+                            onClick: handleSend,
+                            disabled: !input.trim() || isAiThinking,
+                            className: `w-11 h-11 rounded-full flex items-center justify-center transition ${input.trim() && !isAiThinking ?
+                                'bg-[#0066ff] text-white hover:bg-[#0052cc]' :
+                                'bg-gray-200 text-gray-400 cursor-not-allowed'
+                            }`
+                        },
+                            React.createElement('span', { className: "text-lg" }, '➤')
+                        )
+                    ),
+                    React.createElement('div', { className: "flex justify-center mt-1.5 gap-2" },
+                        ['🔊 Voice', '🌐 Hindi', '📱 Paytm'].map((label, i) =>
+                            React.createElement('span', { key: i, className: "text-[10px] text-gray-400" }, label)
+                        )
+                    )
+                )
+            );
+        };
+
+        // --- Logitech Simulator ---
+        const LogitechSimulatorModal = () => {
+            const { showLogitechSimulator, setShowLogitechSimulator, logitech, logitechAction } = useApp();
+
+            if (!showLogitechSimulator) return null;
+
+            const actions = logitech.getActions();
+
+            return React.createElement('div', { className: "fixed inset-0 z-50 flex items-end justify-center glass-overlay", onClick: () => setShowLogitechSimulator(false) },
+                React.createElement('div', { className: "bg-white rounded-t-3xl w-full max-w-md max-h-[80vh] overflow-y-auto p-5 slide-up", onClick: (e) => e.stopPropagation() },
+                    React.createElement('div', { className: "flex justify-between items-center mb-4" },
+                        React.createElement('h2', { className: "text-lg font-bold text-gray-900 flex items-center gap-2" },
+                            React.createElement('span', null, '⌨️'),
+                            'Logitech Smart Actions'
+                        ),
+                        React.createElement('button', {
+                            onClick: () => setShowLogitechSimulator(false),
+                            className: "text-2xl text-gray-400 hover:text-gray-600"
+                        }, '✕')
+                    ),
+                    React.createElement('p', { className: "text-sm text-gray-500 mb-4" },
+                        'One-touch AI actions for your merchant workflow.'
+                    ),
+                    React.createElement('div', { className: "grid grid-cols-4 gap-2.5" },
+                        actions.map(action =>
+                            React.createElement('button', {
+                                key: action.id,
+                                onClick: () => {
+                                    logitech.trigger(action.id);
+                                    setTimeout(() => setShowLogitechSimulator(false), 600);
+                                },
+                                className: "logitech-btn text-white rounded-2xl p-3 text-center hover:opacity-90 transition",
+                                style: { background: `linear-gradient(135deg, ${action.color}, ${action.color}dd)` }
+                            },
+                                React.createElement('div', { className: "text-2xl" }, action.icon),
+                                React.createElement('div', { className: "text-[10px] font-medium mt-1" }, action.label)
+                            )
+                        )
+                    ),
+                    logitechAction &&
+                    React.createElement('div', { className: "mt-4 bg-gray-50 rounded-xl p-3 text-sm text-gray-600 slide-up" },
+                        React.createElement('div', { className: "flex items-center gap-2" },
+                            React.createElement('span', null, '⚡'),
+                            React.createElement('span', null, `Last action: `),
+                            React.createElement('span', { className: "font-medium" }, logitechAction.action.label)
+                        ),
+                        React.createElement('div', { className: "text-xs text-gray-400 mt-1" },
+                            'Action triggered via Logitech Smart Actions SDK'
+                        )
+                    ),
+                    React.createElement('button', {
+                        onClick: () => setShowLogitechSimulator(false),
+                        className: "w-full mt-4 border border-gray-300 text-gray-700 py-2.5 rounded-xl font-medium text-sm hover:bg-gray-50 transition"
+                    }, 'Close Simulator')
+                )
+            );
+        };
+
+        // --- Bottom Navigation ---
+        const BottomNav = () => {
+            const { currentScreen, setCurrentScreen, recoveryResult, notifications } = useApp();
+
+            const navItems = [
+                { key: 'home', label: 'Home', icon: '🏠' },
+                { key: 'insights', label: 'Insights', icon: '📊' },
+                { key: 'recovery', label: 'Recover', icon: '💰' },
+                { key: 'customers', label: 'Customers', icon: '👥' },
+                { key: 'ai', label: 'AI', icon: '🤖' },
+            ];
+
+            const isActive = (key) => {
+                if (key === 'home') return currentScreen === 'home' || currentScreen === 'splash';
+                if (key === 'recovery') return ['recovery', 'explain', 'campaign', 'success'].includes(currentScreen);
+                if (key === 'customers') return currentScreen === 'customers';
+                if (key === 'insights') return currentScreen === 'insights';
+                if (key === 'ai') return currentScreen === 'ai';
+                return false;
+            };
+
+            const handleNav = (key) => {
+                if (key === 'home') setCurrentScreen('home');
+                else if (key === 'insights') setCurrentScreen('insights');
+                else if (key === 'recovery') setCurrentScreen('recovery');
+                else if (key === 'customers') setCurrentScreen('customers');
+                else if (key === 'ai') setCurrentScreen('ai');
+            };
+
+            // Don't show nav on splash or success (success auto-transitions)
+            if (currentScreen === 'splash') return null;
+
+            return React.createElement('div', { className: "fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white border-t border-gray-100 bottom-nav-safe z-40" },
+                React.createElement('div', { className: "flex justify-around items-center px-1 py-1.5" },
+                    navItems.map(item =>
+                        React.createElement('div', {
+                            key: item.key,
+                            onClick: () => handleNav(item.key),
+                            className: `nav-item ${isActive(item.key) ? 'active' : ''}`
+                        },
+                            React.createElement('div', { className: "relative" },
+                                React.createElement('span', { className: "nav-icon" }, item.icon),
+                                item.key === 'recovery' && recoveryResult &&
+                                React.createElement('span', { className: "nav-badge" }, '✓')
+                            ),
+                            React.createElement('span', { className: "nav-label" }, item.label),
+                            isActive(item.key) && React.createElement('div', { className: "tab-indicator" })
+                        )
+                    )
+                )
+            );
+        };
+
+        // --- Main App ---
+        const App = () => {
+            const { currentScreen, setCurrentScreen } = useApp();
+            const [showSplash, setShowSplash] = useState(true);
+
+            const handleSplashComplete = () => {
+                setShowSplash(false);
+                setCurrentScreen('home');
+            };
+
+            if (showSplash) {
+                return React.createElement(SplashScreen, { onComplete: handleSplashComplete });
+            }
+
+            const renderScreen = () => {
+                switch (currentScreen) {
+                    case 'home':
+                        return React.createElement(HomeScreen, null);
+                    case 'recovery':
+                        return React.createElement(RevenueRiskScreen, null);
+                    case 'explain':
+                        return React.createElement(ExplainScreen, null);
+                    case 'customers':
+                        return React.createElement(RecoveryCustomersScreen, null);
+                    case 'campaign':
+                        return React.createElement(CampaignScreen, null);
+                    case 'success':
+                        return React.createElement(SuccessScreen, null);
+                    case 'insights':
+                        return React.createElement(InsightsScreen, null);
+                    case 'ai':
+                        return React.createElement(AIScreen, null);
+                    default:
+                        return React.createElement(HomeScreen, null);
+                }
+            };
+
+            return React.createElement('div', { className: "h-full flex flex-col relative" },
+                React.createElement('div', { className: "flex-1 relative overflow-hidden" },
+                    renderScreen()
+                ),
+                React.createElement(BottomNav, null),
+                React.createElement(LogitechSimulatorModal, null)
+            );
+        };
+
+        // ============================================================
+        // 7. BOOTSTRAP
+        // ============================================================
+        const Root = () => {
+            return React.createElement(
+                AppProvider, null,
+                React.createElement(App, null)
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(React.createElement(Root, null));
+    </script>
+
+<!-- ============================================================
+     PAYTM LOCALTRUST ENHANCEMENT
+     Added without modifying the pre-existing application code.
+     ============================================================ -->
+<style>
+    .localtrust-fab {
+        position: absolute;
+        right: 16px;
+        bottom: 78px;
+        z-index: 55;
+        border: 0;
+        border-radius: 18px;
+        padding: 11px 14px;
+        color: #fff;
+        background: linear-gradient(135deg,#0066ff,#0047b8);
+        box-shadow: 0 10px 28px rgba(0,70,184,.28);
+        font: 700 12px Inter, sans-serif;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+    .localtrust-fab:active { transform: scale(.97); }
+
+    .localtrust-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 70;
+        display: none;
+        background: #f6f8fb;
+        color: #0f172a;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .localtrust-overlay.open { display: flex; flex-direction: column; }
+
+    .lt-header {
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: max(14px, env(safe-area-inset-top, 14px)) 16px 12px;
+        flex-shrink: 0;
+    }
+    .lt-header-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .lt-title { font-size:18px; font-weight:800; letter-spacing:-.02em; }
+    .lt-subtitle { margin-top:2px; font-size:11px; color:#64748b; }
+    .lt-close {
+        width:36px; height:36px; border:1px solid #e2e8f0; border-radius:12px;
+        background:#fff; color:#334155; cursor:pointer; font-size:18px;
+    }
+    .lt-region {
+        margin-top:10px; display:flex; align-items:center; justify-content:space-between;
+        padding:8px 10px; border-radius:12px; background:#f0f7ff; color:#0759d8;
+        font-size:11px; font-weight:700;
+    }
+
+    .lt-body { flex:1; overflow:auto; padding:14px 14px 92px; }
+    .lt-body::-webkit-scrollbar { width:3px; }
+    .lt-body::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:10px; }
+
+    .lt-tabs {
+        display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:13px;
+    }
+    .lt-tab {
+        border:1px solid #e2e8f0; background:#fff; color:#64748b; border-radius:12px;
+        padding:9px 5px; font-size:10px; font-weight:700; cursor:pointer;
+    }
+    .lt-tab.active { color:#fff; background:#0066ff; border-color:#0066ff; }
+
+    .lt-card {
+        background:#fff; border:1px solid #e8edf3; border-radius:16px; padding:14px;
+        margin-bottom:11px; box-shadow:0 4px 16px rgba(15,23,42,.035);
+    }
+    .lt-card-title { font-size:13px; font-weight:800; }
+    .lt-muted { color:#64748b; font-size:11px; line-height:1.45; }
+    .lt-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .lt-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .lt-stat {
+        background:#f8fafc; border-radius:13px; padding:11px;
+    }
+    .lt-stat-value { font-size:17px; font-weight:800; margin-top:3px; }
+    .lt-stat-label { color:#64748b; font-size:10px; font-weight:600; }
+    .lt-chip {
+        display:inline-flex; align-items:center; gap:4px; padding:5px 8px; border-radius:999px;
+        font-size:10px; font-weight:800; background:#eef6ff; color:#0759d8;
+    }
+    .lt-chip.green { background:#ecfdf3; color:#087443; }
+    .lt-chip.amber { background:#fff7e6; color:#a45b00; }
+    .lt-chip.red { background:#fff1f2; color:#be123c; }
+
+    .lt-btn {
+        border:0; border-radius:12px; padding:10px 12px; font-size:11px; font-weight:800;
+        cursor:pointer; width:100%; background:#0066ff; color:#fff;
+    }
+    .lt-btn.secondary { background:#f1f5f9; color:#334155; }
+    .lt-btn.green { background:#087f5b; }
+    .lt-btn.dark { background:#111827; }
+    .lt-btn.small { width:auto; padding:8px 10px; }
+    .lt-btn:disabled { opacity:.5; cursor:not-allowed; }
+
+    .lt-merchant {
+        border:1px solid #e5e7eb; border-radius:14px; padding:12px; margin-top:9px;
+    }
+    .lt-avatar {
+        width:36px; height:36px; border-radius:12px; display:flex; align-items:center;
+        justify-content:center; background:#eaf2ff; color:#0759d8; font-weight:800;
+        flex-shrink:0;
+    }
+    .lt-rating { color:#f59e0b; font-size:11px; }
+    .lt-meter { height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:7px; }
+    .lt-meter > div { height:100%; background:#0066ff; border-radius:999px; }
+
+    .lt-form { display:grid; gap:9px; margin-top:10px; }
+    .lt-input, .lt-select {
+        width:100%; border:1px solid #dbe2ea; border-radius:12px; padding:11px 12px;
+        background:#fff; color:#0f172a; font-size:12px; outline:none;
+    }
+    .lt-input:focus, .lt-select:focus { border-color:#0066ff; box-shadow:0 0 0 3px rgba(0,102,255,.08); }
+
+    .lt-bottom {
+        position:absolute; left:0; right:0; bottom:0; z-index:5;
+        background:rgba(255,255,255,.97); border-top:1px solid #e5e7eb;
+        padding:8px 8px max(8px, env(safe-area-inset-bottom, 8px));
+        display:grid; grid-template-columns:repeat(4,1fr); gap:5px;
+    }
+    .lt-bottom button {
+        border:0; background:transparent; color:#64748b; padding:7px 3px; border-radius:10px;
+        font-size:9px; font-weight:700; cursor:pointer;
+    }
+    .lt-bottom button.active { background:#eef6ff; color:#0066ff; }
+
+    .lt-assurer {
+        border:1px solid #bfdbfe; background:#eff6ff; border-radius:14px; padding:11px;
+        margin-top:10px;
+    }
+    .lt-assurer-title { color:#0759d8; font-size:11px; font-weight:800; }
+    .lt-assurer-text { color:#475569; font-size:10px; line-height:1.45; margin-top:3px; }
+
+    .lt-modal-backdrop {
+        position:absolute; inset:0; z-index:90; display:none; align-items:flex-end;
+        background:rgba(15,23,42,.5); backdrop-filter:blur(5px);
+    }
+    .lt-modal-backdrop.open { display:flex; }
+    .lt-sheet {
+        width:100%; max-height:88%; overflow:auto; background:#fff; border-radius:22px 22px 0 0;
+        padding:16px 16px max(20px, env(safe-area-inset-bottom,20px));
+        animation:ltSheet .22s ease-out;
+    }
+    @keyframes ltSheet { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+    .lt-toast {
+        position:absolute; left:14px; right:14px; top:78px; z-index:120;
+        padding:11px 13px; border-radius:13px; background:#111827; color:#fff;
+        font-size:11px; font-weight:700; box-shadow:0 10px 25px rgba(0,0,0,.2);
+        display:none;
+    }
+    .lt-toast.show { display:block; animation:ltFade 3.4s ease both; }
+    @keyframes ltFade { 0%,100%{opacity:0;transform:translateY(-8px)} 10%,82%{opacity:1;transform:translateY(0)} }
+
+    .lt-empty { text-align:center; padding:28px 12px; color:#64748b; font-size:11px; }
+    .lt-inline-icon { font-size:20px; }
+</style>
+
+<script>
+(function () {
+    'use strict';
+
+    /*
+     * This enhancement is intentionally isolated from the existing React app.
+     * It adds a LocalTrust experience on top of the existing RecoverAI prototype
+     * without editing/replacing any pre-existing React components.
+     */
+
+    const root = document.getElementById('root');
+    if (!root) return;
+
+    const merchants = [
+        {
+            id:'MERCH-002', name:'Sri Lakshmi Stores', category:'Grocery',
+            distance:1.2, trust:94, rating:4.8, products:['Basmati Rice','Atta','Oil','Pulses'],
+            inventory: { 'Basmati Rice':42, 'Atta':28, 'Oil':19, 'Pulses':34 }
+        },
+        {
+            id:'MERCH-003', name:'Ramesh Traders', category:'Wholesale',
+            distance:1.6, trust:89, rating:4.6, products:['Rice','Packaging','Cleaning Supplies'],
+            inventory: { 'Rice':75, 'Packaging':120, 'Cleaning Supplies':31 }
+        },
+        {
+            id:'MERCH-004', name:'Gowli Fresh Mart', category:'Fresh Produce',
+            distance:0.8, trust:97, rating:4.9, products:['Vegetables','Fruits','Milk'],
+            inventory: { 'Vegetables':68, 'Fruits':41, 'Milk':55 }
+        },
+        {
+            id:'MERCH-005', name:'Metro Hardware', category:'Hardware',
+            distance:2.1, trust:86, rating:4.5, products:['Pipes','Electrical','Tools'],
+            inventory: { 'Pipes':32, 'Electrical':49, 'Tools':22 }
+        }
+    ];
+
+    const state = {
+        tab:'overview',
+        overlay:false,
+        modal:null,
+        toast:'',
+        selectedMerchant:null,
+        selectedProduct:'Basmati Rice',
+        transferType:'money',
+        amount:5000,
+        quantity:5,
+        itemName:'Basmati Rice',
+        agreement:null,
+        referrals:[
+            { id:'REF-001', merchant:'Sri Lakshmi Stores', product:'Basmati Rice', amount:1250, reward:25, status:'Completed', rating:5 },
+            { id:'REF-002', merchant:'Gowli Fresh Mart', product:'Milk', amount:680, reward:15, status:'Completed', rating:5 },
+            { id:'REF-003', merchant:'Ramesh Traders', product:'Packaging', amount:2100, reward:42, status:'Pending', rating:null }
+        ],
+        inventory:[
+            { name:'Basmati Rice', qty:42, unit:'kg', min:15 },
+            { name:'Atta', qty:28, unit:'kg', min:10 },
+            { name:'Cooking Oil', qty:19, unit:'L', min:8 },
+            { name:'Pulses', qty:34, unit:'kg', min:12 }
+        ],
+        agreements:[
+            { id:'AGR-1042', counterparty:'Ramesh Traders', type:'Money', amount:20000, term:'15 days', status:'Assured', created:'Today' },
+            { id:'AGR-1038', counterparty:'Sri Lakshmi Stores', type:'Item Exchange', amount:6500, term:'7 days', status:'Completed', created:'Yesterday' }
+        ]
+    };
+
+    function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+            '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+        }[c]));
+    }
+
+    function money(n) {
+        return '₹' + Number(n || 0).toLocaleString('en-IN');
+    }
+
+    function toast(message) {
+        state.toast = message;
+        const el = document.querySelector('#lt-toast');
+        if (el) {
+            el.textContent = message;
+            el.classList.remove('show');
+            void el.offsetWidth;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 3400);
+        }
+    }
+
+    function openLocalTrust() {
+        state.overlay = true;
+        render();
+    }
+
+    function closeLocalTrust() {
+        state.overlay = false;
+        state.modal = null;
+        render();
+    }
+
+    function setTab(tab) {
+        state.tab = tab;
+        state.modal = null;
+        render();
+    }
+
+    function render() {
+        let overlay = document.getElementById('localtrust-overlay');
+
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'localtrust-overlay';
+            overlay.className = 'localtrust-overlay';
+            root.appendChild(overlay);
+        }
+
+        overlay.classList.toggle('open', state.overlay);
+
+        if (!state.overlay) {
+            overlay.innerHTML = '';
+            return;
+        }
+
+        const tab = state.tab;
+        overlay.innerHTML = `
+            <div class="lt-header">
+                <div class="lt-header-row">
+                    <div>
+                        <div class="lt-title">Paytm LocalTrust</div>
+                        <div class="lt-subtitle">Peer-to-peer commerce for trusted local merchants</div>
+                    </div>
+                    <button class="lt-close" id="lt-close">×</button>
+                </div>
+                <div class="lt-region">
+                    <span>📍 Gowlidoddy Local Network</span>
+                    <span>● Live Demo</span>
+                </div>
+            </div>
+
+            <div class="lt-body">
+                <div class="lt-tabs">
+                    ${[
+                        ['overview','🏠','Home'],
+                        ['nearby','🤝','Nearby'],
+                        ['transfer','↔️','Transfer'],
+                        ['inventory','📦','Inventory'],
+                        ['referrals','⭐','Referrals'],
+                        ['agreements','🛡️','Agreements']
+                    ].map(([key,icon,label]) =>
+                        `<button class="lt-tab ${tab===key?'active':''}" data-lt-tab="${key}">${icon}<br>${label}</button>`
+                    ).join('')}
+                </div>
+                <div id="lt-content">${renderTab(tab)}</div>
+            </div>
+
+            <div class="lt-bottom">
+                <button class="${tab==='overview'?'active':''}" data-lt-tab="overview">🏠<br>Home</button>
+                <button class="${tab==='nearby'?'active':''}" data-lt-tab="nearby">🤝<br>Network</button>
+                <button class="${tab==='transfer'?'active':''}" data-lt-tab="transfer">↔️<br>Transfer</button>
+                <button class="${tab==='referrals'?'active':''}" data-lt-tab="referrals">⭐<br>Rewards</button>
+            </div>
+
+            <div id="lt-toast" class="lt-toast">${esc(state.toast)}</div>
+            ${state.modal ? renderModal() : ''}
+        `;
+
+        bindEvents();
+    }
+
+    function renderTab(tab) {
+        if (tab === 'overview') return `
+            <div class="lt-card">
+                <div class="lt-row">
+                    <div>
+                        <div class="lt-card-title">LocalTrust Health</div>
+                        <div class="lt-muted">Your trusted commerce network in Gowlidoddy</div>
+                    </div>
+                    <span class="lt-chip green">● Trusted</span>
+                </div>
+                <div class="lt-grid2" style="margin-top:11px">
+                    <div class="lt-stat"><div class="lt-stat-label">Trust Score</div><div class="lt-stat-value">92/100</div></div>
+                    <div class="lt-stat"><div class="lt-stat-label">Local Volume</div><div class="lt-stat-value">${money(284000)}</div></div>
+                    <div class="lt-stat"><div class="lt-stat-label">Referrals</div><div class="lt-stat-value">23</div></div>
+                    <div class="lt-stat"><div class="lt-stat-label">Rewards Earned</div><div class="lt-stat-value">${money(1250)}</div></div>
+                </div>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card-title">🤖 AI Local Opportunity</div>
+                <div class="lt-muted" style="margin-top:5px">
+                    A customer is looking for Basmati Rice. Two trusted merchants nearby have stock.
+                    Recommend a local merchant instead of losing the sale.
+                </div>
+                <button class="lt-btn" style="margin-top:10px" data-action="find-product">Find Nearby Product</button>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card-title">🛡️ Paytm Assurer</div>
+                <div class="lt-muted" style="margin-top:4px">
+                    Mutual agreements can use an assurance/escrow-style workflow in this hackathon prototype.
+                    Both parties approve terms before the transaction is released.
+                </div>
+                <div class="lt-assurer">
+                    <div class="lt-assurer-title">✓ Merchant-approved agreement</div>
+                    <div class="lt-assurer-text">Terms → assurance hold → exchange/transfer → confirmation → settlement.</div>
+                </div>
+                <button class="lt-btn dark" style="margin-top:10px" data-action="new-agreement">Create Mutual Agreement</button>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card-title">Local Economic Impact</div>
+                <div class="lt-muted" style="margin-top:4px">How the network keeps commerce circulating locally.</div>
+                <div style="margin-top:10px">
+                    <div class="lt-row"><span class="lt-muted">Local transactions</span><b>${money(284000)}</b></div>
+                    <div class="lt-row" style="margin-top:7px"><span class="lt-muted">Merchant connections</span><b>83</b></div>
+                    <div class="lt-row" style="margin-top:7px"><span class="lt-muted">Successful referrals</span><b>94%</b></div>
+                </div>
+            </div>
+        `;
+
+        if (tab === 'nearby') return `
+            <div class="lt-card">
+                <div class="lt-card-title">Trusted merchants near you</div>
+                <div class="lt-muted" style="margin-top:4px">Ranked using proximity, availability, ratings and LocalTrust history.</div>
+                ${merchants.map(m => `
+                    <div class="lt-merchant">
+                        <div class="lt-row">
+                            <div style="display:flex;gap:9px;align-items:center">
+                                <div class="lt-avatar">${esc(m.name.charAt(0))}</div>
+                                <div>
+                                    <b style="font-size:12px">${esc(m.name)}</b>
+                                    <div class="lt-muted">${esc(m.category)} · ${m.distance} km</div>
+                                </div>
+                            </div>
+                            <span class="lt-chip green">${m.trust}</span>
+                        </div>
+                        <div class="lt-rating" style="margin-top:7px">★★★★★ <span style="color:#64748b">${m.rating}</span></div>
+                        <div class="lt-muted" style="margin-top:6px">Available: ${esc(m.products.slice(0,3).join(' · '))}</div>
+                        <div class="lt-meter"><div style="width:${m.trust}%"></div></div>
+                        <div style="display:flex;gap:7px;margin-top:9px">
+                            <button class="lt-btn small" data-action="refer" data-id="${m.id}">Refer Customer</button>
+                            <button class="lt-btn small secondary" data-action="offer" data-id="${m.id}">Make Offer</button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+
+        if (tab === 'transfer') return `
+            <div class="lt-card">
+                <div class="lt-card-title">Peer-to-Peer Transfer</div>
+                <div class="lt-muted" style="margin-top:4px">Transfer money or physical goods between trusted local merchants.</div>
+                <div class="lt-grid2" style="margin-top:11px">
+                    <button class="lt-btn ${state.transferType==='money'?'':'secondary'}" data-transfer-type="money">₹ Money</button>
+                    <button class="lt-btn ${state.transferType==='item'?'':'secondary'}" data-transfer-type="item">📦 Item</button>
+                </div>
+                <div class="lt-form">
+                    <select id="lt-counterparty" class="lt-select">
+                        ${merchants.map(m => `<option value="${m.id}">${esc(m.name)} · Trust ${m.trust}</option>`).join('')}
+                    </select>
+                    ${state.transferType==='money'
+                        ? `<input id="lt-amount" class="lt-input" type="number" min="1" value="${esc(state.amount)}" placeholder="Amount ₹">`
+                        : `<input id="lt-item" class="lt-input" value="${esc(state.itemName)}" placeholder="Item name">
+                           <input id="lt-quantity" class="lt-input" type="number" min="1" value="${esc(state.quantity)}" placeholder="Quantity">`
+                    }
+                    <select id="lt-term" class="lt-select">
+                        <option value="7 days">7 day mutual term</option>
+                        <option value="15 days" selected>15 day mutual term</option>
+                        <option value="30 days">30 day mutual term</option>
+                    </select>
+                    <button class="lt-btn green" data-action="create-transfer">Create Mutual Agreement</button>
+                </div>
+                <div class="lt-assurer">
+                    <div class="lt-assurer-title">🛡️ Paytm Assurer — prototype workflow</div>
+                    <div class="lt-assurer-text">
+                        The prototype locks the agreed terms, records the assurance state, and only marks
+                        the transfer complete after both parties confirm.
+                    </div>
+                </div>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card-title">Recent P2P activity</div>
+                <div style="margin-top:9px">
+                    ${state.agreements.slice(0,3).map(a => `
+                        <div class="lt-row" style="padding:9px 0;border-bottom:1px solid #f1f5f9">
+                            <div>
+                                <b style="font-size:11px">${esc(a.type)} · ${esc(a.counterparty)}</b>
+                                <div class="lt-muted">${esc(a.term)} · ${esc(a.status)}</div>
+                            </div>
+                            <b style="font-size:12px">${money(a.amount)}</b>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+
+        if (tab === 'inventory') return `
+            <div class="lt-card">
+                <div class="lt-row">
+                    <div>
+                        <div class="lt-card-title">Local Inventory</div>
+                        <div class="lt-muted">Track stock and share availability with nearby peers.</div>
+                    </div>
+                    <button class="lt-btn small" data-action="add-inventory">+ Add</button>
+                </div>
+                <div style="margin-top:10px">
+                    ${state.inventory.map((item,idx) => {
+                        const low = item.qty <= item.min;
+                        return `<div class="lt-row" style="padding:10px 0;border-bottom:1px solid #f1f5f9">
+                            <div>
+                                <b style="font-size:12px">${esc(item.name)}</b>
+                                <div class="lt-muted">${item.qty} ${esc(item.unit)} available · min ${item.min}</div>
+                            </div>
+                            <div style="text-align:right">
+                                <span class="lt-chip ${low?'red':'green'}">${low?'Low stock':'In stock'}</span>
+                                <div style="margin-top:5px">
+                                    <button class="lt-btn small secondary" data-action="adjust-stock" data-index="${idx}">Adjust</button>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card-title">AI Inventory Opportunity</div>
+                <div class="lt-muted" style="margin-top:5px">
+                    Nearby merchants can fill stock gaps before a customer leaves.
+                    Use the Network tab to locate available inventory.
+                </div>
+                <button class="lt-btn" style="margin-top:10px" data-action="find-product">Find Local Stock</button>
+            </div>
+        `;
+
+        if (tab === 'referrals') return `
+            <div class="lt-card">
+                <div class="lt-row">
+                    <div>
+                        <div class="lt-card-title">Refer & Earn</div>
+                        <div class="lt-muted">Successful local purchases improve trust and unlock rewards.</div>
+                    </div>
+                    <span class="lt-chip green">${money(1250)} earned</span>
+                </div>
+                <div class="lt-grid2" style="margin-top:11px">
+                    <div class="lt-stat"><div class="lt-stat-label">Completed</div><div class="lt-stat-value">23</div></div>
+                    <div class="lt-stat"><div class="lt-stat-label">Success Rate</div><div class="lt-stat-value">94%</div></div>
+                </div>
+            </div>
+            <div class="lt-card">
+                <div class="lt-card-title">Referral history</div>
+                ${state.referrals.map(r => `
+                    <div class="lt-merchant">
+                        <div class="lt-row">
+                            <div>
+                                <b style="font-size:11px">${esc(r.merchant)}</b>
+                                <div class="lt-muted">${esc(r.product)} · Purchase ${money(r.amount)}</div>
+                            </div>
+                            <span class="lt-chip green">+${money(r.reward)}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
+                            <span class="lt-muted">${esc(r.status)}</span>
+                            ${r.rating ? `<span class="lt-rating">${'★'.repeat(r.rating)} <span style="color:#64748b">${r.rating}/5</span></span>` : '<span class="lt-chip amber">Awaiting rating</span>'}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+
+        if (tab === 'agreements') return `
+            <div class="lt-card">
+                <div class="lt-row">
+                    <div>
+                        <div class="lt-card-title">Mutual Agreements</div>
+                        <div class="lt-muted">Every transfer has explicit terms and a confirmation trail.</div>
+                    </div>
+                    <button class="lt-btn small" data-action="new-agreement">+ New</button>
+                </div>
+                ${state.agreements.map(a => `
+                    <div class="lt-merchant">
+                        <div class="lt-row">
+                            <div>
+                                <b style="font-size:12px">${esc(a.id)}</b>
+                                <div class="lt-muted">${esc(a.type)} · ${esc(a.counterparty)}</div>
+                            </div>
+                            <span class="lt-chip ${a.status==='Assured'?'green':'blue'}">${esc(a.status)}</span>
+                        </div>
+                        <div class="lt-grid2" style="margin-top:8px">
+                            <div><div class="lt-muted">Value</div><b>${money(a.amount)}</b></div>
+                            <div><div class="lt-muted">Term</div><b>${esc(a.term)}</b></div>
+                        </div>
+                        <div class="lt-assurer">
+                            <div class="lt-assurer-title">✓ Assurance state recorded</div>
+                            <div class="lt-assurer-text">Terms locked · both parties identified · settlement follows confirmation.</div>
+                        </div>
+                        ${a.status==='Assured' ? `<button class="lt-btn green" style="margin-top:8px" data-action="complete-agreement" data-id="${a.id}">Confirm Completion</button>` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        `;
+
+        return '';
+    }
+
+    function renderModal() {
+        if (state.modal === 'agreement') {
+            return `
+                <div class="lt-modal-backdrop open" id="lt-modal">
+                    <div class="lt-sheet">
+                        <div class="lt-row">
+                            <div>
+                                <div class="lt-card-title">Create Mutual Agreement</div>
+                                <div class="lt-muted">Peer-to-peer transfer with Paytm assurance workflow.</div>
+                            </div>
+                            <button class="lt-close" data-action="close-modal">×</button>
+                        </div>
+                        <div class="lt-form">
+                            <select id="lt-agree-merchant" class="lt-select">
+                                ${merchants.map(m => `<option value="${m.id}">${esc(m.name)} · Trust ${m.trust}</option>`).join('')}
+                            </select>
+                            <select id="lt-agree-type" class="lt-select">
+                                <option value="Money">Money transfer / trade credit</option>
+                                <option value="Item Exchange">Item / inventory exchange</option>
+                            </select>
+                            <input id="lt-agree-amount" class="lt-input" type="number" min="1" value="20000" placeholder="Agreed value ₹">
+                            <select id="lt-agree-term" class="lt-select">
+                                <option>7 days</option><option selected>15 days</option><option>30 days</option>
+                            </select>
+                            <div class="lt-assurer">
+                                <div class="lt-assurer-title">🛡️ Paytm Assurer — Hackathon Prototype</div>
+                                <div class="lt-assurer-text">
+                                    Both parties must accept the same terms. The prototype records an assurance
+                                    state before exchange/disbursement and supports dispute/confirmation states.
+                                </div>
+                            </div>
+                            <button class="lt-btn green" data-action="submit-agreement">Lock Terms & Request Acceptance</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (state.modal === 'refer') {
+            const m = merchants.find(x => x.id === state.selectedMerchant) || merchants[0];
+            return `
+                <div class="lt-modal-backdrop open" id="lt-modal">
+                    <div class="lt-sheet">
+                        <div class="lt-row">
+                            <div>
+                                <div class="lt-card-title">Refer Customer</div>
+                                <div class="lt-muted">Recommend a trusted merchant in Gowlidoddy.</div>
+                            </div>
+                            <button class="lt-close" data-action="close-modal">×</button>
+                        </div>
+                        <div class="lt-card" style="margin-top:12px;background:#f8fafc">
+                            <div class="lt-row">
+                                <div style="display:flex;gap:9px;align-items:center">
+                                    <div class="lt-avatar">${esc(m.name.charAt(0))}</div>
+                                    <div><b style="font-size:12px">${esc(m.name)}</b><div class="lt-muted">${m.distance} km · Trust ${m.trust}</div></div>
+                                </div>
+                                <span class="lt-rating">★★★★★ ${m.rating}</span>
+                            </div>
+                        </div>
+                        <div class="lt-form">
+                            <input id="lt-ref-product" class="lt-input" value="${esc(m.products[0])}" placeholder="Product/service">
+                            <input id="lt-ref-amount" class="lt-input" type="number" value="1250" min="1" placeholder="Expected purchase ₹">
+                            <div class="lt-assurer">
+                                <div class="lt-assurer-title">Reward rule</div>
+                                <div class="lt-assurer-text">Successful purchase + customer rating → referral points/reward. Demo reward is 2% of purchase value.</div>
+                            </div>
+                            <button class="lt-btn green" data-action="submit-referral">Create Referral</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (state.modal === 'inventory') {
+            return `
+                <div class="lt-modal-backdrop open" id="lt-modal">
+                    <div class="lt-sheet">
+                        <div class="lt-row">
+                            <div><div class="lt-card-title">Add Inventory</div><div class="lt-muted">Make local availability discoverable.</div></div>
+                            <button class="lt-close" data-action="close-modal">×</button>
+                        </div>
+                        <div class="lt-form">
+                            <input id="lt-inv-name" class="lt-input" placeholder="Product name">
+                            <input id="lt-inv-qty" class="lt-input" type="number" min="1" placeholder="Quantity">
+                            <input id="lt-inv-unit" class="lt-input" value="units" placeholder="Unit (kg, L, units)">
+                            <input id="lt-inv-min" class="lt-input" type="number" min="0" value="5" placeholder="Minimum stock">
+                            <button class="lt-btn green" data-action="submit-inventory">Add to Local Inventory</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        return '';
+    }
+
+    function bindEvents() {
+        document.getElementById('lt-close')?.addEventListener('click', closeLocalTrust);
+
+        document.querySelectorAll('[data-lt-tab]').forEach(btn => {
+            btn.addEventListener('click', () => setTab(btn.dataset.ltTab));
+        });
+
+        document.querySelectorAll('[data-transfer-type]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.transferType = btn.dataset.transferType;
+                render();
+            });
+        });
+
+        document.querySelectorAll('[data-action]').forEach(btn => {
+            btn.addEventListener('click', () => handleAction(btn.dataset.action, btn));
+        });
+
+        document.getElementById('lt-modal')?.addEventListener('click', e => {
+            if (e.target.id === 'lt-modal') {
+                state.modal = null;
+                render();
+            }
+        });
+    }
+
+    function handleAction(action, btn) {
+        if (action === 'find-product') {
+            state.tab = 'nearby';
+            render();
+            toast('AI found 4 trusted merchants nearby');
+            return;
+        }
+
+        if (action === 'new-agreement') {
+            state.modal = 'agreement';
+            render();
+            return;
+        }
+
+        if (action === 'close-modal') {
+            state.modal = null;
+            render();
+            return;
+        }
+
+        if (action === 'refer') {
+            state.selectedMerchant = btn.dataset.id;
+            state.modal = 'refer';
+            render();
+            return;
+        }
+
+        if (action === 'offer') {
+            state.selectedMerchant = btn.dataset.id;
+            state.modal = 'agreement';
+            render();
+            toast('Create a mutual offer with this merchant');
+            return;
+        }
+
+        if (action === 'add-inventory') {
+            state.modal = 'inventory';
+            render();
+            return;
+        }
+
+        if (action === 'adjust-stock') {
+            const idx = Number(btn.dataset.index);
+            const item = state.inventory[idx];
+            const next = prompt(`Update ${item.name} quantity`, item.qty);
+            if (next !== null && Number(next) >= 0) {
+                item.qty = Number(next);
+                render();
+                toast(`${item.name} inventory updated`);
+            }
+            return;
+        }
+
+        if (action === 'submit-inventory') {
+            const name = document.getElementById('lt-inv-name')?.value.trim();
+            const qty = Number(document.getElementById('lt-inv-qty')?.value);
+            const unit = document.getElementById('lt-inv-unit')?.value.trim() || 'units';
+            const min = Number(document.getElementById('lt-inv-min')?.value || 0);
+            if (!name || !Number.isFinite(qty) || qty <= 0) {
+                toast('Enter a valid product and quantity');
+                return;
+            }
+            state.inventory.unshift({name, qty, unit, min});
+            state.modal = null;
+            state.tab = 'inventory';
+            render();
+            toast(`${name} added to local inventory`);
+            return;
+        }
+
+        if (action === 'create-transfer') {
+            const counterpartyId = document.getElementById('lt-counterparty')?.value;
+            const merchant = merchants.find(m => m.id === counterpartyId) || merchants[0];
+            const term = document.getElementById('lt-term')?.value || '15 days';
+            let amount = Number(document.getElementById('lt-amount')?.value || 0);
+
+            if (state.transferType === 'item') {
+                state.itemName = document.getElementById('lt-item')?.value.trim() || '';
+                state.quantity = Number(document.getElementById('lt-quantity')?.value || 0);
+                if (!state.itemName || state.quantity <= 0) {
+                    toast('Enter a valid item and quantity');
+                    return;
+                }
+                amount = state.quantity * 500;
+            }
+
+            if (!Number.isFinite(amount) || amount <= 0) {
+                toast('Enter a valid transfer value');
+                return;
+            }
+
+            const agreement = {
+                id:'AGR-' + Math.floor(1000 + Math.random()*8999),
+                counterparty:merchant.name,
+                type:state.transferType === 'money' ? 'Money' : 'Item Exchange',
+                amount,
+                term,
+                status:'Assured',
+                created:'Just now'
+            };
+
+            state.agreements.unshift(agreement);
+            state.modal = null;
+            state.tab = 'agreements';
+            render();
+            toast(`Agreement ${agreement.id} created — awaiting peer confirmation`);
+            return;
+        }
+
+        if (action === 'submit-agreement') {
+            const merchantId = document.getElementById('lt-agree-merchant')?.value;
+            const merchant = merchants.find(m => m.id === merchantId) || merchants[0];
+            const type = document.getElementById('lt-agree-type')?.value || 'Money';
+            const amount = Number(document.getElementById('lt-agree-amount')?.value || 0);
+            const term = document.getElementById('lt-agree-term')?.value || '15 days';
+
+            if (!Number.isFinite(amount) || amount <= 0) {
+                toast('Enter a valid agreement value');
+                return;
+            }
+
+            const agreement = {
+                id:'AGR-' + Math.floor(1000 + Math.random()*8999),
+                counterparty:merchant.name,
+                type,
+                amount,
+                term,
+                status:'Assured',
+                created:'Just now'
+            };
+
+            state.agreements.unshift(agreement);
+            state.modal = null;
+            state.tab = 'agreements';
+            render();
+            toast(`Terms locked. ${merchant.name} must accept.`);
+            return;
+        }
+
+        if (action === 'submit-referral') {
+            const merchant = merchants.find(m => m.id === state.selectedMerchant) || merchants[0];
+            const product = document.getElementById('lt-ref-product')?.value.trim() || merchant.products[0];
+            const amount = Number(document.getElementById('lt-ref-amount')?.value || 0);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                toast('Enter a valid purchase amount');
+                return;
+            }
+            const reward = Math.max(5, Math.round(amount * 0.02));
+            state.referrals.unshift({
+                id:'REF-' + Math.floor(1000 + Math.random()*8999),
+                merchant:merchant.name,
+                product,
+                amount,
+                reward,
+                status:'Pending',
+                rating:null
+            });
+            state.modal = null;
+            state.tab = 'referrals';
+            render();
+            toast(`Referral created. Potential reward ${money(reward)} after completion.`);
+            return;
+        }
+
+        if (action === 'complete-agreement') {
+            const id = btn.dataset.id;
+            const agreement = state.agreements.find(a => a.id === id);
+            if (agreement) {
+                agreement.status = 'Completed';
+                render();
+                toast(`${id} completed. Settlement recorded.`);
+            }
+            return;
+        }
+    }
+
+    function injectFab() {
+        let fab = document.getElementById('localtrust-fab');
+        if (!fab) {
+            fab = document.createElement('button');
+            fab.id = 'localtrust-fab';
+            fab.className = 'localtrust-fab';
+            fab.innerHTML = '🤝 <span>LocalTrust</span>';
+            fab.addEventListener('click', openLocalTrust);
+            root.appendChild(fab);
+        }
+    }
+
+    // Keep the enhancement accessible after the existing React app rerenders.
+    injectFab();
+    const observer = new MutationObserver(() => {
+        if (!document.getElementById('localtrust-fab')) injectFab();
+    });
+    observer.observe(root, { childList:true, subtree:true });
+
+    // Expose a tiny integration hook for future real Paytm/Logitech adapters.
+    window.PaytmLocalTrust = {
+        open: openLocalTrust,
+        close: closeLocalTrust,
+        createAgreement: (agreement) => {
+            state.agreements.unshift({
+                id: agreement.id || 'AGR-' + Date.now(),
+                counterparty: agreement.counterparty || 'Peer Merchant',
+                type: agreement.type || 'Money',
+                amount: Number(agreement.amount || 0),
+                term: agreement.term || '15 days',
+                status: 'Assured',
+                created: 'Just now'
+            });
+            state.tab = 'agreements';
+            state.overlay = true;
+            render();
+        },
+        addInventory: (item) => {
+            state.inventory.unshift({
+                name:item.name,
+                qty:Number(item.qty || 0),
+                unit:item.unit || 'units',
+                min:Number(item.min || 0)
+            });
+            state.tab='inventory';
+            state.overlay=true;
+            render();
+        }
+    };
+})();
+</script>
+
+
+<!-- ============================================================
+     PAYTM LOCALTRUST — VOUCHER EXCHANGE + MALL REDEMPTION
+     Isolated enhancement layer. Existing application code remains intact.
+     ============================================================ -->
+<style>
+    .lt-voucher-card {
+        border:1px solid #e5e7eb;
+        background:#fff;
+        border-radius:16px;
+        padding:13px;
+        margin-bottom:10px;
+        box-shadow:0 4px 16px rgba(15,23,42,.035);
+    }
+    .lt-voucher-brand {
+        width:42px;height:42px;border-radius:13px;
+        display:flex;align-items:center;justify-content:center;
+        background:linear-gradient(135deg,#0066ff,#6d5dfc);
+        color:#fff;font-weight:900;font-size:17px;flex-shrink:0;
+    }
+    .lt-voucher-value {
+        font-size:19px;font-weight:900;color:#0f172a;
+    }
+    .lt-voucher-code {
+        background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;
+        padding:8px 10px;font-size:10px;font-family:monospace;
+        letter-spacing:.06em;color:#334155;
+    }
+    .lt-voucher-actions {
+        display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px;
+    }
+    .lt-mall-product {
+        display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9;
+        align-items:center;
+    }
+    .lt-product-icon {
+        width:42px;height:42px;border-radius:12px;background:#f1f5f9;
+        display:flex;align-items:center;justify-content:center;font-size:21px;
+        flex-shrink:0;
+    }
+    .lt-voucher-balance {
+        background:linear-gradient(135deg,#0066ff,#0047b8);
+        color:#fff;border-radius:17px;padding:15px;margin-bottom:11px;
+        box-shadow:0 10px 24px rgba(0,70,184,.2);
+    }
+    .lt-voucher-balance .big { font-size:25px;font-weight:900;margin-top:3px; }
+    .lt-trade-badge {
+        display:inline-flex;padding:4px 7px;border-radius:999px;
+        background:#ecfdf3;color:#087443;font-size:9px;font-weight:800;
+    }
+</style>
+<script>
+(function () {
+    'use strict';
+
+    const vouchers = [
+        {
+            id:'VCH-1001',
+            merchant:'Paytm Shopping',
+            title:'Shopping Voucher',
+            value:1000,
+            expires:'30 Sep 2026',
+            code:'PTM-SHOP-8K2L',
+            tradeable:true,
+            status:'Unused'
+        },
+        {
+            id:'VCH-1002',
+            merchant:'Grocery Partner',
+            title:'Grocery Voucher',
+            value:500,
+            expires:'15 Oct 2026',
+            code:'GRO-7H4P',
+            tradeable:true,
+            status:'Unused'
+        },
+        {
+            id:'VCH-1003',
+            merchant:'Food Partner',
+            title:'Food Voucher',
+            value:250,
+            expires:'05 Sep 2026',
+            code:'FOOD-3N9Q',
+            tradeable:false,
+            status:'Unused'
+        }
+    ];
+
+    const mallProducts = [
+        {id:'MALL-01', name:'Wireless Earbuds', category:'Electronics', price:1299, icon:'🎧'},
+        {id:'MALL-02', name:'Smart Watch', category:'Electronics', price:1999, icon:'⌚'},
+        {id:'MALL-03', name:'Kitchen Storage Set', category:'Home', price:899, icon:'🍱'},
+        {id:'MALL-04', name:'Backpack', category:'Fashion', price:749, icon:'🎒'}
+    ];
+
+    const voucherState = {
+        items: vouchers,
+        mallProducts,
+        selectedVoucher:null,
+        selectedProduct:null,
+        tradeTarget:'MERCH-002'
+    };
+
+    function escV(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+            '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+        }[c]));
+    }
+
+    function moneyV(n) {
+        return '₹' + Number(n || 0).toLocaleString('en-IN');
+    }
+
+    function voucherTotal() {
+        return voucherState.items
+            .filter(v => v.status === 'Unused')
+            .reduce((s,v) => s + v.value, 0);
+    }
+
+    function renderVoucherTab() {
+        const available = voucherState.items.filter(v => v.status === 'Unused');
+
+        return `
+            <div class="lt-voucher-balance">
+                <div style="font-size:10px;opacity:.8;font-weight:700">UNUSED VOUCHER VALUE</div>
+                <div class="big">${moneyV(voucherTotal())}</div>
+                <div style="font-size:10px;opacity:.8;margin-top:4px">
+                    ${available.length} vouchers available for local trade or Paytm Mall redemption
+                </div>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card-title">🎟️ Voucher Economy</div>
+                <div class="lt-muted" style="margin-top:5px">
+                    Don't let unused vouchers expire. Trade eligible vouchers with trusted local peers,
+                    or use their value toward a Paytm Mall purchase.
+                </div>
+                <div class="lt-grid2" style="margin-top:10px">
+                    <div class="lt-stat">
+                        <div class="lt-stat-label">Tradeable</div>
+                        <div class="lt-stat-value">${available.filter(v=>v.tradeable).length}</div>
+                    </div>
+                    <div class="lt-stat">
+                        <div class="lt-stat-label">Mall-ready value</div>
+                        <div class="lt-stat-value">${moneyV(voucherTotal())}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card-title">My Unused Vouchers</div>
+                <div class="lt-muted" style="margin-top:4px">
+                    Trade value stays within the trusted Paytm ecosystem.
+                </div>
+                <div style="margin-top:10px">
+                    ${available.length ? available.map(v => `
+                        <div class="lt-voucher-card">
+                            <div class="lt-row">
+                                <div style="display:flex;gap:9px;align-items:center">
+                                    <div class="lt-voucher-brand">₹</div>
+                                    <div>
+                                        <b style="font-size:12px">${escV(v.title)}</b>
+                                        <div class="lt-muted">${escV(v.merchant)} · Expires ${escV(v.expires)}</div>
+                                    </div>
+                                </div>
+                                <div class="lt-voucher-value">${moneyV(v.value)}</div>
+                            </div>
+                            <div class="lt-voucher-code" style="margin-top:9px">${escV(v.code)}</div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+                                <span class="${v.tradeable?'lt-trade-badge':'lt-chip amber'}">
+                                    ${v.tradeable?'✓ Peer trade eligible':'Mall redemption only'}
+                                </span>
+                                <span class="lt-muted">${escV(v.id)}</span>
+                            </div>
+                            <div class="lt-voucher-actions">
+                                ${v.tradeable
+                                    ? `<button class="lt-btn" data-voucher-action="trade" data-voucher-id="${v.id}">🤝 Trade Voucher</button>`
+                                    : `<button class="lt-btn secondary" disabled>Trade unavailable</button>`
+                                }
+                                <button class="lt-btn green" data-voucher-action="mall" data-voucher-id="${v.id}">🛍️ Use on Mall</button>
+                            </div>
+                        </div>
+                    `).join('') : `
+                        <div class="lt-empty">No unused vouchers available.</div>
+                    `}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderVoucherModal(type, voucher) {
+        if (!voucher) return '';
+
+        if (type === 'trade') {
+            return `
+                <div class="lt-modal-backdrop open" id="lt-voucher-modal">
+                    <div class="lt-sheet">
+                        <div class="lt-row">
+                            <div>
+                                <div class="lt-card-title">Trade Unused Voucher</div>
+                                <div class="lt-muted">Offer it to a trusted merchant in your local network.</div>
+                            </div>
+                            <button class="lt-close" data-voucher-action="close-modal">×</button>
+                        </div>
+
+                        <div class="lt-voucher-card" style="margin-top:12px">
+                            <div class="lt-row">
+                                <div>
+                                    <b style="font-size:12px">${escV(voucher.title)}</b>
+                                    <div class="lt-muted">${escV(voucher.code)} · Expires ${escV(voucher.expires)}</div>
+                                </div>
+                                <div class="lt-voucher-value">${moneyV(voucher.value)}</div>
+                            </div>
+                        </div>
+
+                        <div class="lt-form">
+                            <select id="lt-voucher-peer" class="lt-select">
+                                ${(window.__ltMerchants || []).map(m =>
+                                    `<option value="${escV(m.id)}">${escV(m.name)} · Trust ${m.trust}</option>`
+                                ).join('')}
+                            </select>
+                            <select id="lt-voucher-trade-type" class="lt-select">
+                                <option value="cash">Request equivalent Paytm value</option>
+                                <option value="inventory">Exchange for peer inventory</option>
+                            </select>
+                            <input id="lt-voucher-offer" class="lt-input" type="number"
+                                   value="${voucher.value}" min="1" max="${voucher.value}"
+                                   placeholder="Trade value ₹">
+                            <div class="lt-assurer">
+                                <div class="lt-assurer-title">🛡️ Paytm Assurer</div>
+                                <div class="lt-assurer-text">
+                                    Voucher ownership is verified in the prototype, both peers approve
+                                    the trade terms, and the trade moves to completed only after confirmation.
+                                </div>
+                            </div>
+                            <button class="lt-btn green" data-voucher-action="submit-trade">
+                                Lock Voucher Trade
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="lt-modal-backdrop open" id="lt-voucher-modal">
+                <div class="lt-sheet">
+                    <div class="lt-row">
+                        <div>
+                            <div class="lt-card-title">Use Voucher on Paytm Mall</div>
+                            <div class="lt-muted">${escV(voucher.title)} · ${moneyV(voucher.value)} available</div>
+                        </div>
+                        <button class="lt-close" data-voucher-action="close-modal">×</button>
+                    </div>
+
+                    <div style="margin-top:10px">
+                        ${voucherState.mallProducts.map(p => `
+                            <div class="lt-mall-product">
+                                <div class="lt-product-icon">${p.icon}</div>
+                                <div style="flex:1">
+                                    <b style="font-size:11px">${escV(p.name)}</b>
+                                    <div class="lt-muted">${escV(p.category)}</div>
+                                </div>
+                                <div style="text-align:right">
+                                    <b style="font-size:12px">${moneyV(p.price)}</b>
+                                    <button class="lt-btn small ${voucherState.selectedProduct===p.id?'green':''}"
+                                            style="display:block;margin-top:5px"
+                                            data-voucher-product="${p.id}">
+                                        ${voucherState.selectedProduct===p.id?'Selected':'Select'}
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="lt-assurer" style="margin-top:10px">
+                        <div class="lt-assurer-title">🛍️ Voucher + Mall checkout</div>
+                        <div class="lt-assurer-text">
+                            Voucher value is applied first. If the product costs more, the remaining
+                            amount is shown as Paytm payment required. If the voucher is worth more,
+                            the unused balance remains available in the voucher wallet.
+                        </div>
+                    </div>
+
+                    <button class="lt-btn green" style="margin-top:10px"
+                            data-voucher-action="checkout-mall">
+                        Apply Voucher & Continue to Checkout
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function openVoucher(type, id) {
+        const voucher = voucherState.items.find(v => v.id === id && v.status === 'Unused');
+        if (!voucher) return;
+
+        voucherState.selectedVoucher = voucher;
+        voucherState.selectedProduct = null;
+
+        const overlay = document.getElementById('localtrust-overlay');
+        if (!overlay) return;
+
+        const existing = document.getElementById('lt-voucher-modal');
+        if (existing) existing.remove();
+
+        overlay.insertAdjacentHTML('beforeend', renderVoucherModal(type, voucher));
+        bindVoucherEvents();
+    }
+
+    function bindVoucherEvents() {
+        document.querySelectorAll('[data-voucher-action]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const action = btn.dataset.voucherAction;
+                const id = btn.dataset.voucherId;
+
+                if (action === 'trade' || action === 'mall') {
+                    openVoucher(action, id);
+                    return;
+                }
+
+                if (action === 'close-modal') {
+                    document.getElementById('lt-voucher-modal')?.remove();
+                    return;
+                }
+
+                if (action === 'submit-trade') {
+                    const voucher = voucherState.selectedVoucher;
+                    if (!voucher) return;
+
+                    const value = Number(document.getElementById('lt-voucher-offer')?.value || 0);
+                    const peerId = document.getElementById('lt-voucher-peer')?.value;
+                    const peer = (window.__ltMerchants || []).find(m => m.id === peerId);
+
+                    if (!value || value <= 0 || value > voucher.value) {
+                        alert('Enter a valid trade value.');
+                        return;
+                    }
+
+                    voucher.status = 'Trade Pending';
+                    voucherState.items = voucherState.items;
+                    document.getElementById('lt-voucher-modal')?.remove();
+
+                    if (window.PaytmLocalTrust?.createAgreement) {
+                        window.PaytmLocalTrust.createAgreement({
+                            id:'VTR-' + Math.floor(1000 + Math.random()*8999),
+                            counterparty:peer?.name || 'Peer Merchant',
+                            type:'Voucher Trade',
+                            amount:value,
+                            term:'Until peer confirmation'
+                        });
+                    }
+
+                    setTimeout(() => {
+                        const tabButtons = document.querySelectorAll('[data-lt-tab]');
+                        const voucherTab = Array.from(tabButtons).find(b => b.dataset.ltTab === 'vouchers');
+                        if (voucherTab) voucherTab.click();
+                    }, 100);
+
+                    return;
+                }
+
+                if (action === 'checkout-mall') {
+                    const voucher = voucherState.selectedVoucher;
+                    const product = voucherState.mallProducts.find(p => p.id === voucherState.selectedProduct);
+
+                    if (!product) {
+                        alert('Please select a Paytm Mall product first.');
+                        return;
+                    }
+
+                    const voucherValue = voucher.value;
+                    const payable = Math.max(0, product.price - voucherValue);
+                    const remainingVoucher = Math.max(0, voucherValue - product.price);
+
+                    voucher.status = remainingVoucher > 0 ? 'Partially Redeemed' : 'Redeemed';
+                    if (remainingVoucher > 0) voucher.value = remainingVoucher;
+
+                    document.getElementById('lt-voucher-modal')?.remove();
+
+                    const message = payable > 0
+                        ? `${product.name} selected. Voucher applied ${moneyV(voucherValue)}. Pay ${moneyV(payable)} via Paytm.`
+                        : `${product.name} selected. Voucher applied successfully. Remaining voucher value: ${moneyV(remainingVoucher)}.`;
+
+                    const content = document.getElementById('lt-content');
+                    if (content) content.innerHTML = renderVoucherTab();
+                    bindVoucherEvents();
+
+                    const toast = document.getElementById('lt-toast');
+                    if (toast) {
+                        toast.textContent = '🛍️ ' + message;
+                        toast.classList.add('show');
+                        setTimeout(() => toast.classList.remove('show'), 3400);
+                    }
+                    return;
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-voucher-product]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                voucherState.selectedProduct = btn.dataset.voucherProduct;
+                const voucher = voucherState.selectedVoucher;
+                if (!voucher) return;
+
+                const modal = document.getElementById('lt-voucher-modal');
+                if (modal) {
+                    const sheet = modal.querySelector('.lt-sheet');
+                    if (sheet) {
+                        sheet.innerHTML = renderVoucherModal('mall', voucher)
+                            .replace(/^<div class="lt-modal-backdrop open"[^>]*>/,'')
+                            .replace(/<\/div>$/,'');
+                    }
+                    bindVoucherEvents();
+                }
+            });
+        });
+    }
+
+    /*
+     * Hook into the isolated LocalTrust renderer from the previous enhancement.
+     * We add a Vouchers tab without touching the existing React application.
+     */
+    const originalRenderTab = window.__localTrustRenderTab;
+
+    function installVoucherExtension() {
+        if (typeof window.PaytmLocalTrust === 'undefined') return false;
+
+        /*
+         * Existing merchant data is private to the previous IIFE, so we expose
+         * only the minimal peer list needed by the voucher UI.
+         */
+        window.__ltMerchants = [
+            {id:'MERCH-002',name:'Sri Lakshmi Stores',trust:94},
+            {id:'MERCH-003',name:'Ramesh Traders',trust:89},
+            {id:'MERCH-004',name:'Gowli Fresh Mart',trust:97},
+            {id:'MERCH-005',name:'Metro Hardware',trust:86}
+        ];
+
+        const overlay = document.getElementById('localtrust-overlay');
+        if (!overlay) return false;
+
+        /*
+         * Add a Vouchers entry to the existing tab controls. We intentionally
+         * use event delegation so the existing renderer remains untouched.
+         */
+        if (!overlay.querySelector('[data-lt-tab="vouchers"]')) {
+            const tabs = overlay.querySelector('.lt-tabs');
+            if (tabs) {
+                const btn = document.createElement('button');
+                btn.className = 'lt-tab';
+                btn.dataset.ltTab = 'vouchers';
+                btn.innerHTML = '🎟️<br>Vouchers';
+                tabs.appendChild(btn);
+
+                btn.addEventListener('click', () => {
+                    const content = overlay.querySelector('#lt-content');
+                    if (content) {
+                        content.innerHTML = renderVoucherTab();
+                        overlay.querySelectorAll('[data-lt-tab]').forEach(x => x.classList.remove('active'));
+                        btn.classList.add('active');
+                        bindVoucherEvents();
+                    }
+                });
+            }
+        }
+
+        return true;
+    }
+
+    /*
+     * Watch for the LocalTrust overlay being opened/re-rendered.
+     */
+    const observer = new MutationObserver(() => {
+        if (document.getElementById('localtrust-overlay')?.classList.contains('open')) {
+            installVoucherExtension();
+        }
+    });
+
+    observer.observe(document.body, {childList:true, subtree:true});
+
+    setTimeout(installVoucherExtension, 250);
+})();
+</script>
+
+</body>
+</html>
